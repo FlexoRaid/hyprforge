@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -465,17 +465,17 @@
       <div class="brand-text"><strong>HyprForge</strong><span>Hyprland &amp; Serpantinum</span></div>
     </div>
     <nav class="nav" id="nav">
-      <button data-page="overview" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg><span>Übersicht</span></button>
+      <button data-page="overview" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg><span>Overview</span></button>
       <button data-page="binds"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span>Keybinds</span></button>
-      <button data-page="rules"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M7 6.5h.01"></path></svg><span>Fenster &amp; Monitore</span></button>
-      <button data-page="editor"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg><span>Dotfiles-Editor</span></button>
+      <button data-page="rules"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M7 6.5h.01"></path></svg><span>Windows &amp; Monitors</span></button>
+      <button data-page="editor"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg><span>Dotfiles Editor</span></button>
       <button data-page="backups"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>Backups &amp; Git</span></button>
     </nav>
     <div class="spacer"></div>
     <div class="seg" id="themeSwitch">
       <button data-theme="system">System</button>
-      <button data-theme="light">Hell</button>
-      <button data-theme="dark">Dunkel</button>
+      <button data-theme="light">Light</button>
+      <button data-theme="dark">Dark</button>
     </div>
   </aside>
   <main class="main" id="main"><div id="view"></div></main>
@@ -485,12 +485,12 @@
 
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <script>
-  const S = { home: '', theme: 'dark', page: '', hyprFiles: [], binds: [], rules: [], vars: {}, monitorLines: [], files: [], ver: null, q: '', cat: 'Alle', rq: '', editor: { path: null, original: '', dirty: false } };
+  const S = { home: '', theme: 'dark', page: '', hyprFiles: [], binds: [], rules: [], vars: {}, monitorLines: [], files: [], ver: null, q: '', cat: 'All', rq: '', editor: { path: null, original: '', dirty: false } };
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const base = p => p.slice(p.lastIndexOf('/') + 1);
   const short = p => (S.home && p.startsWith(S.home + '/')) ? '~' + p.slice(S.home.length) : p;
-  const fmtDate = iso => iso ? new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+  const fmtDate = iso => iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
   const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
   const fmtRun = r => [(r.out || '').trim(), (r.err || '').trim()].filter(Boolean).join('\n');
   const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -530,7 +530,7 @@
   function confirmBox(title, text, okLabel, danger = false) {
     return new Promise(res => {
       const card = openModal(`<h3>${esc(title)}</h3><div class="dim" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(text)}</div>
-        <div class="modal-actions"><button class="btn ghost" data-r="0">Abbrechen</button><button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(okLabel)}</button></div>`, false, () => res(false));
+        <div class="modal-actions"><button class="btn ghost" data-r="0">Cancel</button><button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(okLabel)}</button></div>`, false, () => res(false));
       card.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { dismissModal(); res(b.dataset.r === '1'); });
     });
   }
@@ -571,7 +571,7 @@
       if (o.t === ' ') return;
       for (let k = Math.max(0, i - 3); k <= Math.min(ops.length - 1, i + 3); k++) keep[k] = true;
     });
-    if (!keep.some(Boolean)) return '<div class="empty">Keine Änderungen.</div>';
+    if (!keep.some(Boolean)) return '<div class="empty">No changes.</div>';
     let a = 0, b = 0, html = '', gap = false;
     ops.forEach((o, i) => {
       if (o.t !== '+') a++;
@@ -588,9 +588,9 @@
     return new Promise(res => {
       const ops = diffLines(a, b);
       const add = ops.filter(o => o.t === '+').length, del = ops.filter(o => o.t === '-').length;
-      const card = openModal(`<h3>${esc(title)}</h3><div class="dim" style="margin-bottom:12px">${add} hinzugefügt, ${del} entfernt</div>
+      const card = openModal(`<h3>${esc(title)}</h3><div class="dim" style="margin-bottom:12px">${add} added, ${del} removed</div>
         <div class="diff">${renderDiff(ops)}</div>
-        <div class="modal-actions"><button class="btn ghost" data-r="0">${okLabel ? 'Abbrechen' : 'Schließen'}</button>${okLabel ? `<button class="btn primary" data-r="1">${esc(okLabel)}</button>` : ''}</div>`, true, () => res(false));
+        <div class="modal-actions"><button class="btn ghost" data-r="0">${okLabel ? 'Cancel' : 'Close'}</button>${okLabel ? `<button class="btn primary" data-r="1">${esc(okLabel)}</button>` : ''}</div>`, true, () => res(false));
       card.querySelectorAll('[data-r]').forEach(btn => btn.onclick = () => { dismissModal(); res(btn.dataset.r === '1'); });
     });
   }
@@ -616,27 +616,83 @@
   const head = (t, s, actions = '') => `<div class="page-head"><div><h1>${esc(t)}</h1><div class="sub">${esc(s)}</div></div><div class="actions">${actions}</div></div>`;
 
   const MODS = { WIN: 'SUPER', LOGO: 'SUPER', MOD4: 'SUPER', SUPER: 'SUPER', CONTROL: 'CTRL', CTRL: 'CTRL', MOD1: 'ALT', ALT: 'ALT', SHIFT: 'SHIFT', CAPS: 'CAPS', MOD2: 'MOD2', MOD3: 'MOD3', MOD5: 'MOD5' };
-  const CATS = ['Serpantinum', 'Launcher', 'Anwendungen', 'Workspaces', 'Fenster', 'Medien', 'Screenshots', 'Sonstiges'];
+  const CATS = ['Serpantinum', 'Launcher', 'Apps', 'Workspaces', 'Windows', 'Media', 'Screenshots', 'Other'];
   const KEYS = ['Return', 'space', 'Tab', 'Escape', 'Print', 'left', 'right', 'up', 'down', 'XF86AudioRaiseVolume', 'XF86AudioLowerVolume', 'XF86AudioMute', 'XF86AudioMicMute', 'XF86AudioPlay', 'XF86AudioNext', 'XF86AudioPrev', 'XF86MonBrightnessUp', 'XF86MonBrightnessDown', 'mouse:272', 'mouse:273', 'mouse_down', 'mouse_up'];
   const DISPS = ['exec', 'execr', 'killactive', 'closewindow', 'workspace', 'movetoworkspace', 'movetoworkspacesilent', 'togglespecialworkspace', 'togglefloating', 'fullscreen', 'movefocus', 'movewindow', 'resizeactive', 'resizewindow', 'togglesplit', 'pseudo', 'pin', 'cyclenext', 'swapwindow', 'centerwindow', 'togglegroup', 'changegroupactive', 'layoutmsg', 'submap', 'global', 'dpms', 'exit'];
   const EFFECTS = { float: '', tile: '', center: '', pin: '', fullscreen: '', size: '800 600', move: '100 100', workspace: '2', opacity: '0.9' };
   const RULE_KEYS = { class: 'class', title: 'title', initialclass: 'initialClass', initialtitle: 'initialTitle', initial_class: 'initialClass', initial_title: 'initialTitle' };
+
+  const DISPATCHER_LABELS = {
+    drag: 'Drag window',
+    resize: 'Resize window',
+    move: 'Move window',
+    focus: 'Focus window',
+    close: 'Close window',
+    killactive: 'Close active window',
+    closewindow: 'Close window',
+    float: 'Toggle floating',
+    togglefloating: 'Toggle floating',
+    fullscreen: 'Toggle fullscreen',
+    exec: 'Launch app',
+    execr: 'Launch app',
+    exec_cmd: 'Run command',
+    workspace: 'Switch workspace',
+    movetoworkspace: 'Move to workspace',
+    movetoworkspacesilent: 'Move to workspace silently',
+    togglespecialworkspace: 'Toggle special workspace',
+    movefocus: 'Move focus',
+    movewindow: 'Move window',
+    resizeactive: 'Resize active',
+    resizewindow: 'Resize window',
+    togglesplit: 'Toggle split',
+    pseudo: 'Toggle pseudo-tiling',
+    pin: 'Toggle pin',
+    cyclenext: 'Next window',
+    swapwindow: 'Swap window',
+    centerwindow: 'Center window',
+    global: 'Global action',
+    dpms: 'Display DPMS',
+    exit: 'Exit session'
+  };
+
+  function normalizeDispatcher(raw) {
+    const s = String(raw ?? '').trim();
+    const m = s.match(/^(?:HL\.)?Dispatcher\(([^)]+)\)$/i);
+    const name = (m ? m[1] : s).trim();
+    return { name, raw: s, label: DISPATCHER_LABELS[name.toLowerCase()] || name };
+  }
 
   function normMods(raw) {
     const r = raw.replace(/\$(\w+)/g, (m, n) => S.vars[n] ?? m);
     return [...new Set(r.toUpperCase().split(/[\s_+]+/).filter(Boolean).map(x => MODS[x] || x))].sort().join('+');
   }
 
+  function modsFromMask(mask) {
+    const n = Number(mask) || 0;
+    const out = [];
+    if (n & 1) out.push('SHIFT');
+    if (n & 2) out.push('CAPS');
+    if (n & 4) out.push('CTRL');
+    if (n & 8) out.push('ALT');
+    if (n & 16) out.push('MOD2');
+    if (n & 32) out.push('MOD3');
+    if (n & 64) out.push('SUPER');
+    if (n & 128) out.push('MOD5');
+    return out.join(' ');
+  }
+
   function categorize(b) {
-    const a = (b.disp + ' ' + b.arg + ' ' + b.key).toLowerCase();
+    const d = normalizeDispatcher(b.disp).name.toLowerCase();
+    const k = String(b.key ?? '').toLowerCase();
+    const a = (d + ' ' + b.arg + ' ' + k).toLowerCase();
     if (/serpantinum/.test(a)) return 'Serpantinum';
     if (/grim|slurp|hyprshot|grimblast|screenshot|swappy|satty/.test(a)) return 'Screenshots';
-    if (/^xf86/.test(b.key.toLowerCase()) || /playerctl|wpctl|pactl|brightnessctl/.test(a)) return 'Medien';
+    if (/^xf86/.test(k) || /playerctl|wpctl|pactl|brightnessctl/.test(a)) return 'Media';
     if (/rofi|wofi|fuzzel|tofi|anyrun|walker|launcher|drun/.test(a)) return 'Launcher';
-    if (/workspace/.test(b.disp)) return 'Workspaces';
-    if (/^(killactive|closewindow|fullscreen|fullscreenstate|togglefloating|movefocus|movewindow|resizeactive|resizewindow|pin|pseudo|togglesplit|cyclenext|swapwindow|centerwindow|bringactivetotop|layoutmsg|togglegroup|changegroupactive|movegroupwindow|moveintogroup|moveoutofgroup)$/.test(b.disp)) return 'Fenster';
-    if (b.disp === 'exec' || b.disp === 'execr') return 'Anwendungen';
-    return 'Sonstiges';
+    if (/workspace/.test(d)) return 'Workspaces';
+    if (/^(drag|resize|move|focus|close|killactive|closewindow|fullscreen|fullscreenstate|float|togglefloating|movefocus|movewindow|resizeactive|resizewindow|pin|pseudo|togglesplit|cyclenext|swapwindow|centerwindow|bringactivetotop|layoutmsg|togglegroup|changegroupactive|movegroupwindow|moveintogroup|moveoutofgroup)$/.test(d)) return 'Windows';
+    if (d === 'exec' || d === 'execr' || d === 'exec_cmd') return 'Apps';
+    return 'Other';
   }
 
   const cutComment = body => {
@@ -726,7 +782,7 @@
         const sm = raw.match(/^\s*submap\s*=\s*(\S+)/);
         if (sm) { submap = sm[1] === 'reset' ? '' : sm[1]; return; }
         const b = parseBind(raw);
-        if (b) { Object.assign(b, { id: S.binds.length, file: f.path, line, raw, submap }); S.binds.push(b); return; }
+        if (b) { Object.assign(b, { id: S.binds.length, file: f.path, line, raw, submap, live: false }); S.binds.push(b); return; }
         const r = parseRule(raw);
         if (r) { Object.assign(r, { id: S.rules.length, file: f.path, line, raw }); S.rules.push(r); return; }
         const mo = raw.match(/^\s*monitor\s*=\s*(.*)$/);
@@ -741,6 +797,44 @@
   async function loadHypr() {
     S.hyprFiles = await call('hyprFiles');
     parseHypr();
+    if (!S.binds.length) {
+      const live = await call('liveBinds');
+      let list = [];
+      try { list = JSON.parse(live.out); } catch { list = []; }
+      if (Array.isArray(list) && list.length) {
+        S.binds = list.map((w, id) => {
+          const b = {
+            id,
+            flags: w.mouse ? 'bindm' : (w.repeat ? 'binde' : 'bind'),
+            mods: modsFromMask(w.modmask),
+            key: w.key || `keycode:${w.keycode || 0}`,
+            desc: w.description || '',
+            disp: w.dispatcher || '',
+            arg: w.arg || '',
+            comment: '',
+            submap: w.submap || '',
+            file: 'hyprctl (live)',
+            line: 0,
+            raw: '',
+            live: true,
+            sig: '',
+            conflicts: []
+          };
+          b.cat = categorize(b);
+          return b;
+        });
+        const groups = new Map();
+        S.binds.forEach(b => {
+          b.sig = bindSig(b);
+          if (!groups.has(b.sig)) groups.set(b.sig, []);
+          groups.get(b.sig).push(b);
+        });
+        S.binds.forEach(b => {
+          const g = groups.get(b.sig);
+          b.conflicts = g.length > 1 ? g.filter(x => x !== b) : [];
+        });
+      }
+    }
   }
 
   async function mutate(file, line, raw, repl) {
@@ -748,7 +842,7 @@
     if (!cur.ok) { toast(cur.error, 'error'); return false; }
     const lines = cur.content.split('\n');
     if (line != null) {
-      if (lines[line] !== raw) { toast('Die Datei wurde außerhalb von HyprForge geändert. Die Ansicht wird neu geladen.', 'error'); return false; }
+      if (lines[line] !== raw) { toast('The file was modified outside HyprForge. Reloading the view.', 'error'); return false; }
       const ind = raw.match(/^\s*/)[0];
       lines.splice(line, 1, ...repl.map(l => ind + l));
     } else {
@@ -757,117 +851,127 @@
     }
     const r = await call('saveFile', file, lines.join('\n'));
     if (!r.ok) { toast(r.error, 'error'); return false; }
-    toast('Gespeichert, Backup angelegt');
+    toast('Saved, backup created');
     return true;
   }
 
   async function applyConfig() {
     const r = await call('reload');
     const e = (r.errors || '').trim();
-    if (!r.ok) toast('hyprctl reload fehlgeschlagen: ' + fmtRun(r), 'error');
-    else if (e) toast('Neu geladen, aber mit Konfigurationsfehlern:\n' + e, 'error');
-    else toast('Konfiguration neu geladen');
+    if (!r.ok) toast('hyprctl reload failed: ' + fmtRun(r), 'error');
+    else if (e) toast('Reloaded with config errors:\n' + e, 'error');
+    else toast('Configuration reloaded');
   }
 
   async function pageOverview(el) {
-    el.innerHTML = head('Übersicht', 'Status von Hyprland und deiner Konfiguration') + '<div class="empty">Wird geladen …</div>';
+    el.innerHTML = head('Overview', 'Hyprland status and your configuration') + '<div class="empty">Loading …</div>';
     const o = await call('overview');
     let ver = null;
     try { ver = JSON.parse(o.version.out); } catch { }
     S.ver = ver && ver.version ? ver.version : null;
     const running = o.version.ok && ver;
     const errs = (o.errors.out || '').trim();
-    const fileRows = o.files.filter(f => f.group !== 'Serpantinum' && f.group !== 'Dotfiles-Repo' && f.exists)
+    const fileRows = o.files.filter(f => f.group !== 'Serpantinum' && f.group !== 'Dotfiles Repo' && f.exists)
       .map(f => `<tr><td>${esc(base(f.path))}<div class="note">${esc(short(f.path))}</div></td><td class="src">${fmtDate(f.modified)}</td></tr>`).join('');
-    const dirRows = o.dirs.map(d => `<tr><td>${esc(d.label)} (Ordner)<div class="note">${esc(short(d.path))}${d.exists ? ', ' + d.files + ' Dateien' : ''}</div></td><td class="src">${d.exists ? fmtDate(d.modified) : '<span class="badge">nicht gefunden</span>'}</td></tr>`).join('');
-    el.innerHTML = head('Übersicht', 'Status von Hyprland und deiner Konfiguration') + `
+    const dirRows = o.dirs.map(d => `<tr><td>${esc(d.label)} (folder)<div class="note">${esc(short(d.path))}${d.exists ? ', ' + d.files + ' files' : ''}</div></td><td class="src">${d.exists ? fmtDate(d.modified) : '<span class="badge">not found</span>'}</td></tr>`).join('');
+    el.innerHTML = head('Overview', 'Hyprland status and your configuration') + `
       <div class="grid cols-2 top">
         <div class="card">
-          <div class="status"><span class="dot ${running ? 'ok' : 'err'}"></span><strong>${running ? 'Hyprland ' + esc(ver.version || ver.tag || '') : 'Hyprland nicht erreichbar'}</strong></div>
+          <div class="status"><span class="dot ${running ? 'ok' : 'err'}"></span><strong>${running ? 'Hyprland ' + esc(ver.version || ver.tag || '') : 'Hyprland unreachable'}</strong></div>
           ${running ? `<dl class="facts"><dt>Branch</dt><dd>${esc(ver.branch || '–')}</dd><dt>Commit</dt><dd>${esc((ver.commit || '').slice(0, 10) || '–')}</dd></dl>`
-            : `<div class="dim">${esc((o.version.err || 'hyprctl wurde nicht gefunden oder es läuft keine Hyprland-Sitzung.').trim())}</div>`}
+            : `<div class="dim">${esc((o.version.err || 'hyprctl was not found or no Hyprland session is running.').trim())}</div>`}
           <div id="errBox"></div>
         </div>
         <div class="card">
-          <h2>Schnellaktionen</h2>
+          <h2>Quick Actions</h2>
           <div class="row">
-            <button class="btn primary" id="qaReload">Config neu laden</button>
-            <button class="btn" id="qaCheck">Syntax prüfen</button>
-            <button class="btn" id="qaBackup">Backup erstellen</button>
-            <button class="btn" id="qaGit">Git-Status</button>
+            <button class="btn primary" id="qaReload">Reload Config</button>
+            <button class="btn" id="qaCheck">Check Syntax</button>
+            <button class="btn" id="qaBackup">Create Backup</button>
+            <button class="btn" id="qaGit">Git Status</button>
           </div>
           <pre class="out" id="qaOut"></pre>
         </div>
         <div class="card flush" style="grid-column:1/-1">
-          <table class="table"><thead><tr><th>Konfiguration</th><th>Zuletzt geändert</th></tr></thead><tbody>${fileRows}${dirRows}</tbody></table>
+          <table class="table"><thead><tr><th>Configuration</th><th>Last Modified</th></tr></thead><tbody>${fileRows}${dirRows}</tbody></table>
         </div>
       </div>`;
     const setErrors = txt => {
       const t = (txt || '').trim();
-      $('#errBox').innerHTML = t ? `<div class="errbox bad">${t.split('\n').map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<div class="errbox">Keine Konfigurationsfehler.</div>';
+      $('#errBox').innerHTML = t ? `<div class="errbox bad">${t.split('\n').map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<div class="errbox">No configuration errors.</div>';
     };
     setErrors(errs);
-    const out = t => { $('#qaOut').textContent = t || '(keine Ausgabe)'; };
+    const out = t => { $('#qaOut').textContent = t || '(no output)'; };
     $('#qaReload').onclick = async () => {
       const r = await call('reload');
       setErrors(r.errors);
       out(fmtRun(r));
-      toast(r.ok ? ((r.errors || '').trim() ? 'Neu geladen, aber mit Fehlern' : 'Konfiguration neu geladen') : 'Neuladen fehlgeschlagen', r.ok && !(r.errors || '').trim() ? 'ok' : 'error');
+      toast(r.ok ? ((r.errors || '').trim() ? 'Reloaded with errors' : 'Configuration reloaded') : 'Reload failed', r.ok && !(r.errors || '').trim() ? 'ok' : 'error');
     };
     $('#qaCheck').onclick = async () => {
       const r = await call('configErrors');
       setErrors(r.out);
-      out(r.ok ? ((r.out || '').trim() || 'Keine Konfigurationsfehler.') : fmtRun(r));
+      out(r.ok ? ((r.out || '').trim() || 'No configuration errors.') : fmtRun(r));
     };
     $('#qaBackup').onclick = async () => {
       const r = await call('backupAll');
-      out(`${r.count} Dateien gesichert.`);
-      toast(`${r.count} Dateien gesichert`);
+      out(`${r.count} files backed up.`);
+      toast(`${r.count} files backed up`);
     };
     $('#qaGit').onclick = async () => {
       const r = await call('gitStatus');
-      if (!r.exists) { out('Kein Dotfiles-Ordner gefunden: ' + r.path); return; }
+      if (!r.exists) { out('No dotfiles folder found: ' + r.path); return; }
       out(r.status.ok ? r.status.out.trim() : fmtRun(r.status));
     };
   }
 
   async function pageBinds(el) {
     await loadHypr();
-    if (!S.hyprFiles.length) {
-      el.innerHTML = head('Keybinds', 'Tastenkürzel aus hyprland.conf') + '<div class="card empty">Unter ~/.config/hypr/hyprland.conf wurde keine Datei gefunden.</div>';
+    if (!S.binds.length && !S.hyprFiles.length) {
+      el.innerHTML = head('Keybinds', 'Shortcuts from hyprland.conf') + '<div class="card empty">No file found at ~/.config/hypr/hyprland.conf.</div>';
       return;
     }
-    S.q = ''; S.cat = 'Alle';
+    const isLive = S.binds.length > 0 && S.binds.every(b => b.live);
+    S.q = ''; S.cat = 'All';
     const conflicts = S.binds.filter(b => b.conflicts.length).length;
     const counts = Object.fromEntries(CATS.map(c => [c, S.binds.filter(b => b.cat === c).length]));
-    el.innerHTML = head('Keybinds', `${S.binds.length} Einträge aus ${S.hyprFiles.length} Dateien`,
-      '<button class="btn" id="bApply">Anwenden</button><button class="btn primary" id="bNew">Neuer Keybind</button>') + `
+    const subtitle = isLive
+      ? `${S.binds.length} active entries from hyprctl binds -j (read-only, dispatchers translated)`
+      : `${S.binds.length} entries across ${S.hyprFiles.length} files`;
+    el.innerHTML = head('Keybinds', subtitle,
+      '<button class="btn" id="bApply">Apply</button><button class="btn primary" id="bNew">New Keybind</button>') + `
       <div class="toolbar">
-        <input class="input" id="bSearch" style="max-width:340px" placeholder="Taste, Aktion oder Argument suchen">
+        <input class="input" id="bSearch" style="max-width:340px" placeholder="Search key, action, or argument">
         <div class="chips" id="bChips">
-          <button class="chip active" data-cat="Alle">Alle (${S.binds.length})</button>
+          <button class="chip active" data-cat="All">All (${S.binds.length})</button>
           ${CATS.filter(c => counts[c]).map(c => `<button class="chip" data-cat="${c}">${c} (${counts[c]})</button>`).join('')}
-          ${conflicts ? `<button class="chip bad" data-cat="Konflikte">Konflikte (${conflicts})</button>` : ''}
+          ${conflicts ? `<button class="chip bad" data-cat="Conflicts">Conflicts (${conflicts})</button>` : ''}
         </div>
       </div>
-      <div class="card flush"><table class="table"><thead><tr><th>Modifikator</th><th>Taste</th><th>Aktion</th><th>Argument</th><th>Kategorie</th><th>Quelle</th><th></th></tr></thead><tbody id="bRows"></tbody></table></div>`;
+      <div class="card flush"><table class="table"><thead><tr><th>Modifiers</th><th>Key</th><th>Action</th><th>Argument</th><th>Category</th><th>Source</th><th></th></tr></thead><tbody id="bRows"></tbody></table></div>`;
     const draw = () => {
       const q = S.q.toLowerCase();
       const rows = S.binds.filter(b => {
-        if (S.cat === 'Konflikte' && !b.conflicts.length) return false;
-        if (S.cat !== 'Alle' && S.cat !== 'Konflikte' && b.cat !== S.cat) return false;
-        return !q || [b.mods, b.key, b.disp, b.arg, b.comment, b.desc].join(' ').toLowerCase().includes(q);
+        if (S.cat === 'Conflicts' && !b.conflicts.length) return false;
+        if (S.cat !== 'All' && S.cat !== 'Conflicts' && b.cat !== S.cat) return false;
+        const d = normalizeDispatcher(b.disp);
+        return !q || [b.mods, b.key, b.disp, d.name, d.label, b.arg, b.comment, b.desc].join(' ').toLowerCase().includes(q);
       });
-      $('#bRows').innerHTML = rows.length ? rows.map(b => `
+      $('#bRows').innerHTML = rows.length ? rows.map(b => {
+        const d = normalizeDispatcher(b.disp);
+        const isHandle = b.live && /^\d+$/.test(String(b.arg ?? '').trim());
+        const argText = b.arg ? (isHandle ? `ID #${b.arg}` : b.arg) : '–';
+        return `
         <tr class="${b.conflicts.length ? 'conflict' : ''}">
           <td><span class="kbd">${esc(b.mods || '–')}</span></td>
-          <td><span class="kbd">${esc(b.key)}</span>${b.conflicts.length ? ` <span class="badge danger" title="${esc(b.conflicts.map(c => base(c.file) + ':' + (c.line + 1)).join(', '))}">Konflikt</span>` : ''}</td>
-          <td>${esc(b.disp)}${b.submap ? `<div class="note">Submap ${esc(b.submap)}</div>` : ''}</td>
-          <td class="arg">${esc(b.arg)}${b.comment || b.desc ? `<div class="note">${esc(b.desc || b.comment)}</div>` : ''}</td>
+          <td><span class="kbd">${esc(b.key)}</span>${b.conflicts.length ? ` <span class="badge danger" title="${esc(b.conflicts.map(c => base(c.file) + ':' + (c.line + 1)).join(', '))}">Conflict</span>` : ''}</td>
+          <td>${esc(d.label)}${d.name && d.name !== d.label ? `<div class="note">${esc(d.name)}</div>` : ''}${b.submap ? `<div class="note">Submap ${esc(b.submap)}</div>` : ''}</td>
+          <td class="arg">${esc(argText)}${b.comment || b.desc ? `<div class="note">${esc(b.desc || b.comment)}</div>` : ''}</td>
           <td><span class="chip tag">${b.cat}</span></td>
-          <td class="src">${esc(base(b.file))}:${b.line + 1}</td>
-          <td class="act"><button class="btn small" data-act="edit" data-id="${b.id}">Bearbeiten</button> <button class="btn small danger" data-act="del" data-id="${b.id}">Löschen</button></td>
-        </tr>`).join('') : '<tr><td colspan="7" class="empty">Keine Treffer.</td></tr>';
+          <td class="src">${b.live ? 'hyprctl (live)' : `${esc(base(b.file))}:${b.line + 1}`}</td>
+          <td class="act">${b.live ? '<span class="badge">live</span>' : `<button class="btn small" data-act="edit" data-id="${b.id}">Edit</button> <button class="btn small danger" data-act="del" data-id="${b.id}">Delete</button>`}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" class="empty">No matches.</td></tr>';
     };
     draw();
     $('#bSearch').oninput = e => { S.q = e.target.value; draw(); };
@@ -882,8 +986,9 @@
       const btn = e.target.closest('button');
       if (!btn) return;
       const b = S.binds[+btn.dataset.id];
+      if (!b || b.live) return;
       if (btn.dataset.act === 'edit') bindModal(b);
-      else if (await confirmBox('Keybind löschen', b.raw.trim(), 'Löschen', true)) {
+      else if (await confirmBox('Delete Keybind', b.raw.trim(), 'Delete', true)) {
         await mutate(b.file, b.line, b.raw, []);
         pageBinds($('#view'));
       }
@@ -899,24 +1004,24 @@
     if (!types.includes(c.flags)) types.push(c.flags);
     const chips = ['SUPER', 'SHIFT', 'CTRL', 'ALT', ...Object.entries(S.vars).filter(([, v]) => v && v.toUpperCase().split(/[\s_+]+/).every(t => MODS[t])).map(([k]) => '$' + k)];
     const card = openModal(`
-      <h3>${isNew ? 'Neuer Keybind' : 'Keybind bearbeiten'}</h3>
+      <h3>${isNew ? 'New Keybind' : 'Edit Keybind'}</h3>
       <div class="form">
-        <label>Typ<select class="input" id="f-flags">${types.map(t => `<option ${t === c.flags ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label>Taste<input class="input" id="f-key" list="dl-keys" value="${esc(c.key)}" placeholder="z. B. Return"></label>
-        <div class="span2"><div class="dim" style="font-size:13px;margin-bottom:6px">Modifikator</div>
+        <label>Type<select class="input" id="f-flags">${types.map(t => `<option ${t === c.flags ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>Key<input class="input" id="f-key" list="dl-keys" value="${esc(c.key)}" placeholder="e.g. Return"></label>
+        <div class="span2"><div class="dim" style="font-size:13px;margin-bottom:6px">Modifiers</div>
           <input class="input" id="f-mods" value="${esc(c.mods)}" placeholder="SUPER SHIFT">
           <div class="chips" style="margin-top:8px">${chips.map(m => `<button type="button" class="chip" data-mod="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
         <label>Dispatcher<input class="input" id="f-disp" list="dl-disp" value="${esc(c.disp)}"></label>
-        <label>Argument<input class="input" id="f-arg" value="${esc(c.arg)}" placeholder="z. B. kitty"></label>
-        <label class="span2" id="descRow">Beschreibung (nur bindd)<input class="input" id="f-desc" value="${esc(c.desc)}"></label>
-        <label class="${isNew ? '' : 'span2'}">Kommentar (optional)<input class="input" id="f-comment" value="${esc(c.comment)}"></label>
-        ${isNew ? `<label>Ziel-Datei<select class="input" id="f-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
+        <label>Argument<input class="input" id="f-arg" value="${esc(c.arg)}" placeholder="e.g. kitty"></label>
+        <label class="span2" id="descRow">Description (bindd only)<input class="input" id="f-desc" value="${esc(c.desc)}"></label>
+        <label class="${isNew ? '' : 'span2'}">Comment (optional)<input class="input" id="f-comment" value="${esc(c.comment)}"></label>
+        ${isNew ? `<label>Target File<select class="input" id="f-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
       </div>
       <datalist id="dl-keys">${KEYS.map(k => `<option value="${k}">`).join('')}</datalist>
       <datalist id="dl-disp">${DISPS.map(k => `<option value="${k}">`).join('')}</datalist>
       <div class="preview" id="f-prev"></div>
       <div class="warn" id="f-warn"></div>
-      <div class="modal-actions"><button class="btn ghost" id="f-cancel">Abbrechen</button><button class="btn primary" id="f-save">Speichern</button></div>`);
+      <div class="modal-actions"><button class="btn ghost" id="f-cancel">Cancel</button><button class="btn primary" id="f-save">Save</button></div>`);
     const g = id => $('#' + id, card);
     const vals = () => ({ flags: g('f-flags').value, mods: g('f-mods').value.trim(), key: g('f-key').value.trim(), desc: g('f-desc').value.trim(), disp: g('f-disp').value.trim(), arg: g('f-arg').value.trim(), comment: g('f-comment').value.trim() });
     const refresh = () => {
@@ -927,7 +1032,7 @@
       card.querySelectorAll('[data-mod]').forEach(ch => ch.classList.toggle('active', toks.includes(ch.dataset.mod.toLowerCase())));
       const sig = bindSig({ submap: c.submap, mods: v.mods, key: v.key, flags: v.flags });
       const clash = v.key ? S.binds.filter(x => x !== b && x.sig === sig) : [];
-      g('f-warn').textContent = clash.length ? 'Diese Kombination ist bereits belegt: ' + clash.map(x => `${x.disp} ${x.arg} (${base(x.file)}:${x.line + 1})`).join('; ') : '';
+      g('f-warn').textContent = clash.length ? 'This combination is already in use: ' + clash.map(x => `${normalizeDispatcher(x.disp).label} ${x.arg} (${x.live ? 'hyprctl (live)' : base(x.file) + ':' + (x.line + 1)})`).join('; ') : '';
     };
     card.addEventListener('input', refresh);
     card.addEventListener('change', refresh);
@@ -942,7 +1047,7 @@
     g('f-cancel').onclick = dismissModal;
     g('f-save').onclick = async () => {
       const v = vals();
-      if (!v.key || !v.disp) { toast('Taste und Dispatcher sind Pflichtfelder', 'error'); return; }
+      if (!v.key || !v.disp) { toast('Key and dispatcher are required', 'error'); return; }
       const file = isNew ? g('f-file').value : b.file;
       await mutate(file, isNew ? null : b.line, isNew ? null : b.raw, [buildBind(v)]);
       dismissModal();
@@ -962,24 +1067,24 @@
       try { S.ver = JSON.parse(v.out).version || null; } catch { }
     }
     S.rq = '';
-    el.innerHTML = head('Fenster & Monitore', 'Fensterregeln strukturiert bearbeiten', '<button class="btn" id="rApply">Anwenden</button><button class="btn primary" id="rNew">Neue Regel</button>') + `
-      <div class="toolbar"><input class="input" id="rSearch" style="max-width:340px" placeholder="Regeln durchsuchen"></div>
-      <div class="card flush" style="margin-bottom:16px"><table class="table"><thead><tr><th>Fenster</th><th>Effekte</th><th>Syntax</th><th>Quelle</th><th></th></tr></thead><tbody id="rRows"></tbody></table></div>
+    el.innerHTML = head('Windows & Monitors', 'Edit window rules in a structured view', '<button class="btn" id="rApply">Apply</button><button class="btn primary" id="rNew">New Rule</button>') + `
+      <div class="toolbar"><input class="input" id="rSearch" style="max-width:340px" placeholder="Search rules"></div>
+      <div class="card flush" style="margin-bottom:16px"><table class="table"><thead><tr><th>Window</th><th>Effects</th><th>Syntax</th><th>Source</th><th></th></tr></thead><tbody id="rRows"></tbody></table></div>
       <div class="grid cols-2 top">
-        <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Offene Fenster</h2><button class="btn small" id="rClients">Fenster einlesen</button></div><div id="clientBox" class="dim">Liest hyprctl clients aus. Ein Klick übernimmt Klasse und Titel in eine neue Regel.</div></div>
-        <div class="card"><h2>Monitore</h2><div id="monBox" class="dim">Wird geladen …</div></div>
+        <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Open Windows</h2><button class="btn small" id="rClients">Load Windows</button></div><div id="clientBox" class="dim">Reads hyprctl clients. Click a window to prefill a new rule with its class and title.</div></div>
+        <div class="card"><h2>Monitors</h2><div id="monBox" class="dim">Loading …</div></div>
       </div>`;
     const draw = () => {
       const q = S.rq.toLowerCase();
       const rows = S.rules.filter(r => !q || [r.class, r.title, r.initialClass, r.initialTitle, ...r.effects.map(e => e.name + ' ' + e.value)].join(' ').toLowerCase().includes(q));
       $('#rRows').innerHTML = rows.length ? rows.map(r => `
         <tr>
-          <td>${[['Klasse', r.class], ['Titel', r.title], ['Start-Klasse', r.initialClass], ['Start-Titel', r.initialTitle], ...r.extra.map(x => [x.key, x.value])].filter(x => x[1]).map(x => `<div><span class="dim">${esc(x[0])}</span> <span class="kbd">${esc(x[1])}</span></div>`).join('') || '<span class="dim">alle Fenster</span>'}</td>
+          <td>${[['Class', r.class], ['Title', r.title], ['Initial Class', r.initialClass], ['Initial Title', r.initialTitle], ...r.extra.map(x => [x.key, x.value])].filter(x => x[1]).map(x => `<div><span class="dim">${esc(x[0])}</span> <span class="kbd">${esc(x[1])}</span></div>`).join('') || '<span class="dim">all windows</span>'}</td>
           <td><div class="chips">${r.effects.map(e => `<span class="chip tag">${esc(e.name)}${e.value ? ' ' + esc(e.value) : ''}</span>`).join('')}</div></td>
-          <td><span class="badge ${r.syntax === 'new' ? 'ok' : ''}">${r.syntax === 'new' ? 'neu' : r.syntax}</span></td>
+          <td><span class="badge ${r.syntax === 'new' ? 'ok' : ''}">${r.syntax === 'new' ? 'new' : r.syntax}</span></td>
           <td class="src">${esc(base(r.file))}:${r.line + 1}</td>
-          <td class="act"><button class="btn small" data-act="edit" data-id="${r.id}">Bearbeiten</button> <button class="btn small danger" data-act="del" data-id="${r.id}">Löschen</button></td>
-        </tr>`).join('') : '<tr><td colspan="5" class="empty">Keine Fensterregeln gefunden.</td></tr>';
+          <td class="act"><button class="btn small" data-act="edit" data-id="${r.id}">Edit</button> <button class="btn small danger" data-act="del" data-id="${r.id}">Delete</button></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty">No window rules found.</td></tr>';
     };
     draw();
     $('#rSearch').oninput = e => { S.rq = e.target.value; draw(); };
@@ -988,7 +1093,7 @@
       if (!btn) return;
       const r = S.rules[+btn.dataset.id];
       if (btn.dataset.act === 'edit') ruleModal(r);
-      else if (await confirmBox('Regel löschen', r.raw.trim(), 'Löschen', true)) {
+      else if (await confirmBox('Delete Rule', r.raw.trim(), 'Delete', true)) {
         await mutate(r.file, r.line, r.raw, []);
         pageRules($('#view'));
       }
@@ -1001,8 +1106,8 @@
       const r = await call('clients');
       try { clients = JSON.parse(r.out); } catch { clients = []; }
       $('#clientBox').innerHTML = clients.length ? clients.map((w, i) => `
-        <div class="client"><div><strong>${esc(w.class || '(ohne Klasse)')}</strong><div class="dim">${esc(w.title || '')}</div></div><button class="btn small" data-c="${i}">Regel anlegen</button></div>`).join('')
-        : esc(r.ok ? 'Keine offenen Fenster gefunden.' : fmtRun(r) || 'hyprctl clients ist fehlgeschlagen.');
+        <div class="client"><div><strong>${esc(w.class || '(no class)')}</strong><div class="dim">${esc(w.title || '')}</div></div><button class="btn small" data-c="${i}">Create Rule</button></div>`).join('')
+        : esc(r.ok ? 'No open windows found.' : fmtRun(r) || 'hyprctl clients failed.');
     };
     $('#clientBox').onclick = e => {
       const btn = e.target.closest('[data-c]');
@@ -1015,9 +1120,9 @@
     const cfg = S.monitorLines.map(m => `<div class="client"><span class="kbd">${esc(m.text)}</span><span class="dim">${esc(base(m.file))}:${m.line + 1}</span></div>`).join('');
     $('#monBox').innerHTML = (list.length ? list.map(m => `
         <div class="client"><div><strong>${esc(m.name)}</strong><div class="dim">${esc(m.description || '')}</div></div>
-        <div class="dim" style="text-align:right">${m.width}×${m.height} bei ${Number(m.refreshRate).toFixed(2)} Hz<br>Position ${m.x}, ${m.y}, Skalierung ${m.scale}</div></div>`).join('')
-      : `<div>${esc(mon.ok ? 'Keine Monitore gemeldet.' : 'Live-Daten nicht verfügbar.')}</div>`)
-      + (cfg ? `<h3>In der Konfiguration</h3>${cfg}` : '');
+        <div class="dim" style="text-align:right">${m.width}×${m.height} at ${Number(m.refreshRate).toFixed(2)} Hz<br>Position ${m.x}, ${m.y}, Scale ${m.scale}</div></div>`).join('')
+      : `<div>${esc(mon.ok ? 'No monitors reported.' : 'Live data unavailable.')}</div>`)
+      + (cfg ? `<h3>In Configuration</h3>${cfg}` : '');
   }
 
   function ruleModal(r, pre = {}) {
@@ -1027,23 +1132,23 @@
       : { syntax: syntaxDefault, effects: [{ name: 'float', value: '' }], class: pre.class || '', title: pre.title || '', initialClass: '', initialTitle: '', extra: [] };
     const eff = c.effects.map(e => ({ ...e }));
     const card = openModal(`
-      <h3>${isNew ? 'Neue Fensterregel' : 'Fensterregel bearbeiten'}</h3>
+      <h3>${isNew ? 'New Window Rule' : 'Edit Window Rule'}</h3>
       <div class="form">
-        <label>Syntax<select class="input" id="r-syntax"><option value="new" ${c.syntax === 'new' ? 'selected' : ''}>Neu (Hyprland 0.53 und neuer)</option><option value="v2" ${c.syntax === 'v2' ? 'selected' : ''}>Klassisch (windowrulev2)</option></select></label>
-        <label class="check" style="padding-top:22px"><input type="checkbox" id="r-exact" ${pre.exact ? 'checked' : ''}> Werte wörtlich treffen (escapen und verankern)</label>
-        <label>Klasse<input class="input" id="r-class" value="${esc(c.class)}"></label>
-        <label>Titel<input class="input" id="r-title" value="${esc(c.title)}"></label>
-        <label>Start-Klasse<input class="input" id="r-iclass" value="${esc(c.initialClass)}"></label>
-        <label>Start-Titel<input class="input" id="r-ititle" value="${esc(c.initialTitle)}"></label>
-        ${isNew ? `<label class="span2">Ziel-Datei<select class="input" id="r-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
+        <label>Syntax<select class="input" id="r-syntax"><option value="new" ${c.syntax === 'new' ? 'selected' : ''}>New (Hyprland 0.53+)</option><option value="v2" ${c.syntax === 'v2' ? 'selected' : ''}>Classic (windowrulev2)</option></select></label>
+        <label class="check" style="padding-top:22px"><input type="checkbox" id="r-exact" ${pre.exact ? 'checked' : ''}> Match values literally (escape &amp; anchor)</label>
+        <label>Class<input class="input" id="r-class" value="${esc(c.class)}"></label>
+        <label>Title<input class="input" id="r-title" value="${esc(c.title)}"></label>
+        <label>Initial Class<input class="input" id="r-iclass" value="${esc(c.initialClass)}"></label>
+        <label>Initial Title<input class="input" id="r-ititle" value="${esc(c.initialTitle)}"></label>
+        ${isNew ? `<label class="span2">Target File<select class="input" id="r-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
       </div>
-      <h3>Effekte</h3>
+      <h3>Effects</h3>
       <div id="r-effs"></div>
       <div class="chips" id="r-quick">${Object.keys(EFFECTS).map(k => `<button type="button" class="chip" data-q="${k}">+ ${k}</button>`).join('')}</div>
       <datalist id="dl-eff">${Object.keys(EFFECTS).map(k => `<option value="${k}">`).join('')}</datalist>
       <div class="preview" id="r-prev"></div>
       <div class="warn" id="r-warn"></div>
-      <div class="modal-actions"><button class="btn ghost" id="r-cancel">Abbrechen</button><button class="btn primary" id="r-save">Speichern</button></div>`);
+      <div class="modal-actions"><button class="btn ghost" id="r-cancel">Cancel</button><button class="btn primary" id="r-save">Save</button></div>`);
     const g = id => $('#' + id, card);
     const wrap = v => v && g('r-exact').checked ? `^(${escRe(v)})$` : v;
     const vals = () => ({
@@ -1055,10 +1160,10 @@
     const refresh = () => {
       const v = vals();
       g('r-prev').textContent = valid(v) ? buildRule(v).join('\n') : '';
-      g('r-warn').textContent = valid(v) ? '' : 'Mindestens ein Effekt und ein Fenster-Kriterium (Klasse oder Titel) sind nötig.';
+      g('r-warn').textContent = valid(v) ? '' : 'At least one effect and one window matcher (class or title) are required.';
     };
     const drawEff = () => {
-      g('r-effs').innerHTML = eff.map((e, i) => `<div class="eff"><input class="input" list="dl-eff" data-i="${i}" data-k="name" value="${esc(e.name)}" placeholder="Effekt"><input class="input" data-i="${i}" data-k="value" value="${esc(e.value)}" placeholder="Wert, leer bedeutet an"><button type="button" class="btn small danger" data-rm="${i}">Entfernen</button></div>`).join('');
+      g('r-effs').innerHTML = eff.map((e, i) => `<div class="eff"><input class="input" list="dl-eff" data-i="${i}" data-k="name" value="${esc(e.name)}" placeholder="Effect"><input class="input" data-i="${i}" data-k="value" value="${esc(e.value)}" placeholder="Value, empty means on"><button type="button" class="btn small danger" data-rm="${i}">Remove</button></div>`).join('');
       refresh();
     };
     card.addEventListener('input', e => {
@@ -1076,7 +1181,7 @@
     g('r-cancel').onclick = dismissModal;
     g('r-save').onclick = async () => {
       const v = vals();
-      if (!valid(v)) { toast('Regel ist unvollständig', 'error'); return; }
+      if (!valid(v)) { toast('Rule is incomplete', 'error'); return; }
       const file = isNew ? g('r-file').value : r.file;
       await mutate(file, isNew ? null : r.line, isNew ? null : r.raw, buildRule(v));
       dismissModal();
@@ -1084,14 +1189,14 @@
     };
   }
 
-  const GROUPS = ['Hyprland', 'Serpantinum', 'Terminal & Tools', 'Dotfiles-Repo'];
+  const GROUPS = ['Hyprland', 'Serpantinum', 'Terminal & Tools', 'Dotfiles Repo'];
 
   async function pageEditor(el) {
     S.editor = { path: null, original: '', dirty: false };
-    el.innerHTML = head('Dotfiles-Editor', 'Konfigurationsdateien direkt bearbeiten') + `
+    el.innerHTML = head('Dotfiles Editor', 'Edit configuration files directly') + `
       <div class="ed-layout">
-        <div class="card ed-list"><input class="input" id="fSearch" placeholder="Dateien filtern"><div id="fList"></div></div>
-        <div class="card ed-pane" id="edPane"><div class="empty center">Wähle links eine Datei aus.</div></div>
+        <div class="card ed-list"><input class="input" id="fSearch" placeholder="Filter files"><div id="fList"></div></div>
+        <div class="card ed-pane" id="edPane"><div class="empty center">Select a file on the left.</div></div>
       </div>`;
     S.files = await call('listFiles');
     drawFiles();
@@ -1106,12 +1211,12 @@
       if (!items.length) return '';
       return `<div class="files-group">${gr} (${items.length})</div>` + items.map(f => `
         <button class="file ${f.path === S.editor.path ? 'active' : ''} ${f.exists ? '' : 'missing'}" data-path="${esc(f.path)}" title="${esc(f.path)}">
-          <span>${esc(f.name)}${f.exists ? '' : ' (neu)'}</span><small>${esc(short(f.path.slice(0, f.path.lastIndexOf('/'))))}</small></button>`).join('');
-    }).join('') || '<div class="empty">Keine Dateien gefunden.</div>';
+          <span>${esc(f.name)}${f.exists ? '' : ' (new)'}</span><small>${esc(short(f.path.slice(0, f.path.lastIndexOf('/'))))}</small></button>`).join('');
+    }).join('') || '<div class="empty">No files found.</div>';
   }
 
   async function openFile(path) {
-    if (S.editor.dirty && !(await confirmBox('Ungespeicherte Änderungen', 'Die aktuelle Datei enthält nicht gespeicherte Änderungen. Verwerfen?', 'Verwerfen', true))) return;
+    if (S.editor.dirty && !(await confirmBox('Unsaved Changes', 'The current file has unsaved changes. Discard them?', 'Discard', true))) return;
     const r = await call('readFile', path);
     if (!r.ok) { toast(r.error, 'error'); return; }
     S.editor = { path, original: r.content, dirty: false };
@@ -1119,23 +1224,23 @@
     $('#edPane').innerHTML = `
       <div class="ed-head">
         <div class="ed-title"><strong>${esc(base(path))}</strong><small>${esc(short(path))}</small></div>
-        <div class="ed-actions"><span class="dim" id="edState"></span><button class="btn small ghost" id="edRevert">Verwerfen</button><button class="btn small" id="edDiff">Diff-Vorschau</button><button class="btn small primary" id="edSave">Speichern</button></div>
+        <div class="ed-actions"><span class="dim" id="edState"></span><button class="btn small ghost" id="edRevert">Revert</button><button class="btn small" id="edDiff">Diff Preview</button><button class="btn small primary" id="edSave">Save</button></div>
       </div>
       <div class="ed-wrap"><pre class="gutter" id="gutter"></pre><textarea id="ta" spellcheck="false" wrap="off"></textarea></div>
-      <div class="ed-foot"><span id="edPos">Zeile 1, Spalte 1</span><span id="edLines"></span></div>`;
+      <div class="ed-foot"><span id="edPos">Line 1, Col 1</span><span id="edLines"></span></div>`;
     const ta = $('#ta'), gutter = $('#gutter');
     ta.value = r.content;
     let lineCount = 0;
     const sync = () => {
       const n = ta.value.split('\n').length;
-      if (n !== lineCount) { lineCount = n; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); $('#edLines').textContent = n + ' Zeilen'; }
+      if (n !== lineCount) { lineCount = n; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); $('#edLines').textContent = n + ' lines'; }
       S.editor.dirty = ta.value !== S.editor.original;
-      $('#edState').textContent = S.editor.dirty ? 'Ungespeichert' : (r.exists ? 'Gespeichert' : 'Neue Datei');
+      $('#edState').textContent = S.editor.dirty ? 'Unsaved' : (r.exists ? 'Saved' : 'New file');
       gutter.scrollTop = ta.scrollTop;
     };
     const pos = () => {
       const before = ta.value.slice(0, ta.selectionStart);
-      $('#edPos').textContent = `Zeile ${before.split('\n').length}, Spalte ${before.length - before.lastIndexOf('\n')}`;
+      $('#edPos').textContent = `Line ${before.split('\n').length}, Col ${before.length - before.lastIndexOf('\n')}`;
     };
     ta.addEventListener('input', () => { sync(); pos(); });
     ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
@@ -1147,7 +1252,7 @@
     $('#edRevert').onclick = () => { ta.value = S.editor.original; sync(); pos(); };
     $('#edSave').onclick = saveEditor;
     $('#edDiff').onclick = async () => {
-      if (await showDiff('Änderungen an ' + base(path), S.editor.original, ta.value, 'Speichern')) saveEditor();
+      if (await showDiff('Changes to ' + base(path), S.editor.original, ta.value, 'Save')) saveEditor();
     };
     sync();
   }
@@ -1160,23 +1265,23 @@
     if (!r.ok) { toast(r.error, 'error'); return; }
     e.original = val;
     e.dirty = false;
-    $('#edState').textContent = 'Gespeichert';
-    toast(r.backup ? 'Gespeichert, Backup angelegt' : 'Datei angelegt');
+    $('#edState').textContent = 'Saved';
+    toast(r.backup ? 'Saved, backup created' : 'File created');
   }
 
   async function pageBackups(el) {
-    el.innerHTML = head('Backups & Git', 'Sicherungen wiederherstellen und das Dotfiles-Repository synchronisieren', '<button class="btn" id="bkAll">Alles sichern</button>') + `
+    el.innerHTML = head('Backups & Git', 'Restore snapshots and sync your dotfiles repository', '<button class="btn" id="bkAll">Backup All</button>') + `
       <div class="grid cols-2 top">
-        <div class="card"><h2>Backups</h2><input class="input" id="bkSearch" placeholder="Nach Datei filtern"><div class="list" id="bkList"></div></div>
+        <div class="card"><h2>Backups</h2><input class="input" id="bkSearch" placeholder="Filter by file"><div class="list" id="bkList"></div></div>
         <div class="card">
-          <h2>Git-Repository</h2>
-          <div class="row"><input class="input grow" id="gPath" placeholder="~/dotfiles"><button class="btn" id="gSet">Übernehmen</button></div>
+          <h2>Git Repository</h2>
+          <div class="row"><input class="input grow" id="gPath" placeholder="~/dotfiles"><button class="btn" id="gSet">Apply</button></div>
           <pre class="out" id="gStatus"></pre>
-          <h3>Änderungen</h3>
+          <h3>Changes</h3>
           <div class="gitdiff" id="gDiff"></div>
           <h3>Commit</h3>
-          <input class="input" id="gMsg" placeholder="Commit-Nachricht">
-          <div class="row" style="margin-top:12px"><button class="btn" id="gRefresh">Aktualisieren</button><button class="btn" id="gCommit">Commit</button><button class="btn primary" id="gPush">Commit &amp; Push</button></div>
+          <input class="input" id="gMsg" placeholder="Commit message">
+          <div class="row" style="margin-top:12px"><button class="btn" id="gRefresh">Refresh</button><button class="btn" id="gCommit">Commit</button><button class="btn primary" id="gPush">Commit &amp; Push</button></div>
           <pre class="out" id="gOut"></pre>
         </div>
       </div>`;
@@ -1186,47 +1291,47 @@
       const rows = backups.filter(b => !q || b.path.toLowerCase().includes(q)).slice(0, 200);
       $('#bkList').innerHTML = rows.length ? rows.map((b, i) => `
         <div class="item"><div class="meta"><strong>${esc(base(b.path))}</strong><span>${esc(fmtDate(b.time))}, ${fmtSize(b.size)}, ${esc(short(b.path.slice(0, b.path.lastIndexOf('/'))))}</span></div>
-        <button class="btn small" data-n="${esc(b.name)}">Wiederherstellen</button></div>`).join('') : '<div class="empty">Noch keine Backups vorhanden.</div>';
+        <button class="btn small" data-n="${esc(b.name)}">Restore</button></div>`).join('') : '<div class="empty">No backups yet.</div>';
     };
     const loadBackups = async () => { backups = await call('listBackups'); drawBackups(); };
     $('#bkSearch').oninput = drawBackups;
-    $('#bkAll').onclick = async () => { const r = await call('backupAll'); toast(`${r.count} Dateien gesichert`); loadBackups(); };
+    $('#bkAll').onclick = async () => { const r = await call('backupAll'); toast(`${r.count} files backed up`); loadBackups(); };
     $('#bkList').onclick = async e => {
       const btn = e.target.closest('[data-n]');
       if (!btn) return;
       const b = backups.find(x => x.name === btn.dataset.n);
       const [cur, old] = await Promise.all([call('readFile', b.path), call('readBackup', b.name)]);
       if (!old.ok) { toast(old.error, 'error'); return; }
-      if (!(await showDiff(`${short(b.path)} wiederherstellen`, cur.content || '', old.content, 'Wiederherstellen'))) return;
+      if (!(await showDiff(`Restore ${short(b.path)}`, cur.content || '', old.content, 'Restore'))) return;
       const r = await call('restoreBackup', b.name);
-      if (r.ok) toast('Datei wiederhergestellt, vorheriger Stand gesichert'); else toast(r.error, 'error');
+      if (r.ok) toast('File restored, previous version backed up'); else toast(r.error, 'error');
       loadBackups();
     };
 
     const gitRefresh = async () => {
       const st = await call('gitStatus');
       $('#gPath').value = short(st.path);
-      if (!st.exists) { $('#gStatus').textContent = 'Der Ordner existiert nicht. Gib den Pfad deines Dotfiles-Repositorys an.'; $('#gDiff').innerHTML = ''; return; }
-      $('#gStatus').textContent = st.status.ok ? st.status.out.trim() : (fmtRun(st.status) || 'git status ist fehlgeschlagen.');
+      if (!st.exists) { $('#gStatus').textContent = 'Folder does not exist. Enter the path to your dotfiles repository.'; $('#gDiff').innerHTML = ''; return; }
+      $('#gStatus').textContent = st.status.ok ? st.status.out.trim() : (fmtRun(st.status) || 'git status failed.');
       const d = await call('gitDiff');
-      $('#gDiff').innerHTML = d.ok && d.out.trim() ? colorGit(d.out) : '<div class="empty">Keine Änderungen gegenüber HEAD.</div>';
+      $('#gDiff').innerHTML = d.ok && d.out.trim() ? colorGit(d.out) : '<div class="empty">No changes relative to HEAD.</div>';
     };
     $('#gRefresh').onclick = gitRefresh;
     $('#gSet').onclick = async () => {
       const r = await call('setRepoPath', $('#gPath').value);
       if (!r.ok) { toast(r.error, 'error'); return; }
-      toast('Repository gesetzt');
+      toast('Repository updated');
       gitRefresh();
     };
     const commit = async push => {
       const msg = $('#gMsg').value;
-      if (!msg.trim()) { toast('Bitte eine Commit-Nachricht eingeben', 'error'); return; }
-      $('#gOut').textContent = push ? 'Commit und Push laufen …' : 'Commit läuft …';
+      if (!msg.trim()) { toast('Please enter a commit message', 'error'); return; }
+      $('#gOut').textContent = push ? 'Committing and pushing …' : 'Committing …';
       $('#gCommit').disabled = $('#gPush').disabled = true;
       const r = await call('gitCommit', msg, push);
       $('#gCommit').disabled = $('#gPush').disabled = false;
       $('#gOut').textContent = r.steps ? r.steps.map(s => `$ ${s.label}\n${fmtRun(s)}`).join('\n\n') : (r.error || '');
-      if (r.ok) { toast(push ? 'Committed und gepusht' : 'Committed'); $('#gMsg').value = ''; } else toast('Git-Vorgang fehlgeschlagen', 'error');
+      if (r.ok) { toast(push ? 'Committed and pushed' : 'Committed'); $('#gMsg').value = ''; } else toast('Git operation failed', 'error');
       gitRefresh();
     };
     $('#gCommit').onclick = () => commit(false);
@@ -1239,7 +1344,7 @@
 
   async function go(name) {
     if (S.page === 'editor' && S.editor.dirty && name !== 'editor' &&
-      !(await confirmBox('Ungespeicherte Änderungen', 'Die Änderungen im Editor gehen verloren, wenn du die Ansicht wechselst.', 'Verwerfen', true))) return;
+      !(await confirmBox('Unsaved Changes', 'Your changes in the editor will be lost if you switch views.', 'Discard', true))) return;
     S.page = name;
     S.editor.dirty = false;
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === name));

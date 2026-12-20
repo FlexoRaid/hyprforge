@@ -1,7 +1,4 @@
-cd /home/jonatan/hyprforge
-cmake -S . -B build -G Ninja
-cmake --build build
-sudo cmake --install build#include <QApplication>
+#include <QApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -60,7 +57,7 @@ public:
             p = home + p.mid(1);
         p = QDir::cleanPath(p);
         if (!allowed(p) || !QDir(p).exists())
-            return dump(fail("Ordner existiert nicht oder liegt außerhalb des Home-Verzeichnisses"));
+            return dump(fail("Folder does not exist or is outside the home directory"));
         prefs.setValue("repoPath", p);
         return dump(QJsonObject{{"ok", true}, {"repoPath", p}});
     }
@@ -101,6 +98,11 @@ public:
     Q_INVOKABLE QString monitors()
     {
         return dump(run("hyprctl", {"monitors", "-j"}));
+    }
+
+    Q_INVOKABLE QString liveBinds()
+    {
+        return dump(run("hyprctl", {"binds", "-j"}));
     }
 
     Q_INVOKABLE QString listFiles()
@@ -154,17 +156,17 @@ public:
     {
         const QString p = resolve(path);
         if (!allowed(p))
-            return dump(fail("Zugriff außerhalb des Home-Verzeichnisses verweigert"));
+            return dump(fail("Access outside the home directory denied"));
         QFile f(p);
         if (!f.exists())
             return dump(QJsonObject{{"ok", true}, {"exists", false}, {"content", QString()}});
         if (f.size() > 2 * 1024 * 1024)
-            return dump(fail("Datei ist größer als 2 MB"));
+            return dump(fail("File is larger than 2 MB"));
         if (!f.open(QIODevice::ReadOnly))
             return dump(fail(f.errorString()));
         const QByteArray data = f.readAll();
         if (data.contains('\0'))
-            return dump(fail("Binärdateien können nicht bearbeitet werden"));
+            return dump(fail("Binary files cannot be edited"));
         return dump(QJsonObject{{"ok", true}, {"exists", true}, {"content", QString::fromUtf8(data)}});
     }
 
@@ -172,7 +174,7 @@ public:
     {
         const QString p = resolve(path);
         if (!allowed(p))
-            return dump(fail("Zugriff außerhalb des Home-Verzeichnisses verweigert"));
+            return dump(fail("Access outside the home directory denied"));
         const QFileInfo fi(p);
         const bool existed = fi.exists();
         const QFile::Permissions perms = fi.permissions();
@@ -180,7 +182,7 @@ public:
         if (existed) {
             backup = makeBackup(p);
             if (backup.isEmpty())
-                return dump(fail("Backup konnte nicht erstellt werden. Speichern wurde abgebrochen."));
+                return dump(fail("Failed to create backup. Saving was aborted."));
         }
         QDir().mkpath(fi.absolutePath());
         QSaveFile f(p);
@@ -215,7 +217,7 @@ public:
     Q_INVOKABLE QString readBackup(const QString &name)
     {
         if (name.contains('/'))
-            return dump(fail("Ungültiger Backup-Name"));
+            return dump(fail("Invalid backup name"));
         QFile f(backupDir + "/" + name);
         if (!f.open(QIODevice::ReadOnly))
             return dump(fail(f.errorString()));
@@ -225,10 +227,10 @@ public:
     Q_INVOKABLE QString restoreBackup(const QString &name)
     {
         if (name.contains('/'))
-            return dump(fail("Ungültiger Backup-Name"));
+            return dump(fail("Invalid backup name"));
         const int i = name.indexOf("__");
         if (i < 0)
-            return dump(fail("Ungültiger Backup-Name"));
+            return dump(fail("Invalid backup name"));
         QFile f(backupDir + "/" + name);
         if (!f.open(QIODevice::ReadOnly))
             return dump(fail(f.errorString()));
@@ -242,7 +244,7 @@ public:
         const QJsonArray files = collect();
         for (const QJsonValue &v : files) {
             const QJsonObject o = v.toObject();
-            if (o.value("group").toString() == "Dotfiles-Repo" || !o.value("exists").toBool())
+            if (o.value("group").toString() == "Dotfiles Repo" || !o.value("exists").toBool())
                 continue;
             const QString p = resolve(o.value("path").toString());
             if (allowed(p) && !makeBackup(p).isEmpty())
@@ -272,7 +274,7 @@ public:
         QString out = r.value("out").toString();
         if (out.size() > 400000) {
             out.truncate(400000);
-            out += "\n… Ausgabe gekürzt";
+            out += "\n… Output truncated";
             r["out"] = out;
         }
         return dump(r);
@@ -282,7 +284,7 @@ public:
     {
         const QString msg = message.trimmed();
         if (msg.isEmpty())
-            return dump(fail("Commit-Nachricht fehlt"));
+            return dump(fail("Commit message is missing"));
         QJsonArray steps;
         auto step = [&](const QString &label, const QJsonObject &r) {
             QJsonObject s = r;
@@ -382,13 +384,13 @@ private:
             p.setWorkingDirectory(workDir);
         p.start(program, args);
         if (!p.waitForStarted(5000)) {
-            r["err"] = program + " konnte nicht gestartet werden: " + p.errorString();
+            r["err"] = "Failed to start " + program + ": " + p.errorString();
             return r;
         }
         if (!p.waitForFinished(timeoutMs)) {
             p.kill();
             p.waitForFinished(2000);
-            r["err"] = program + ": Zeitüberschreitung";
+            r["err"] = program + ": timed out";
             return r;
         }
         r["code"] = p.exitCode();
@@ -481,7 +483,7 @@ private:
 
         const QString repo = repoPath();
         if (repo != home + "/.config")
-            scanInto(repo, "Dotfiles-Repo");
+            scanInto(repo, "Dotfiles Repo");
         return out;
     }
 
@@ -512,7 +514,7 @@ private:
                 {"modified", modified}});
         };
         entry("Serpantinum", serpantinumDir());
-        entry("Dotfiles-Repo", repoPath());
+        entry("Dotfiles Repo", repoPath());
         return out;
     }
 };
