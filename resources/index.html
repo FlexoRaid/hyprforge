@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyprForge</title>
+<style>
+  :root {
+    --bg: #0c1113;
+    --glow-a: rgba(108, 197, 168, 0.10);
+    --glow-b: rgba(110, 140, 200, 0.08);
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-strong: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #e6ecea;
+    --text-dim: #93a39e;
+    --accent: #6cc5a8;
+    --accent-soft: rgba(108, 197, 168, 0.15);
+    --accent-ink: #08130f;
+    --danger: #ef6a6a;
+    --danger-soft: rgba(239, 106, 106, 0.12);
+    --warn: #e3b45c;
+    --add-bg: rgba(108, 197, 168, 0.13);
+    --del-bg: rgba(239, 106, 106, 0.14);
+    --editor-bg: rgba(0, 0, 0, 0.2);
+    --modal-bg: #141b1d;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --font: "Inter", "Cantarell", "Noto Sans", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", monospace;
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #eef2f0;
+    --glow-a: rgba(31, 138, 107, 0.10);
+    --glow-b: rgba(90, 120, 190, 0.08);
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-strong: rgba(255, 255, 255, 0.96);
+    --border: rgba(20, 40, 35, 0.12);
+    --text: #16211e;
+    --text-dim: #5a6a65;
+    --accent: #1f8a6b;
+    --accent-soft: rgba(31, 138, 107, 0.12);
+    --accent-ink: #ffffff;
+    --danger: #c93c3c;
+    --danger-soft: rgba(201, 60, 60, 0.09);
+    --warn: #9a6b0a;
+    --add-bg: rgba(31, 138, 107, 0.12);
+    --del-bg: rgba(201, 60, 60, 0.11);
+    --editor-bg: rgba(255, 255, 255, 0.6);
+    --modal-bg: #ffffff;
+    --shadow: 0 10px 28px rgba(30, 50, 45, 0.12);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font: 14px/1.5 var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(900px 600px at 85% -10%, var(--glow-a), transparent 60%),
+      radial-gradient(800px 600px at -10% 110%, var(--glow-b), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    overflow: hidden;
+  }
+
+  h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  h2 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+  h3 { margin: 18px 0 10px; font-size: 14px; font-weight: 600; }
+  .sub, .dim { color: var(--text-dim); }
+  .grow { flex: 1; min-width: 0; }
+
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 14px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(22px);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 22px; }
+  .brand svg { flex: none; width: 34px; height: 34px; color: var(--accent); }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .brand-text strong { font-size: 16px; font-weight: 650; }
+  .brand-text span { font-size: 12px; color: var(--text-dim); }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+
+  .nav button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav button:hover { background: var(--surface-strong); color: var(--text); }
+  .nav button.active { background: var(--accent-soft); color: var(--text); }
+  .nav button.active svg { color: var(--accent); }
+
+  .nav svg {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .spacer { flex: 1; }
+
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .seg button {
+    padding: 6px 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .seg button.active { background: var(--surface-strong); color: var(--text); }
+
+  .main { overflow: auto; padding: 28px 34px 40px; }
+  .main.fill { overflow: hidden; display: flex; flex-direction: column; }
+  .main.fill #view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .page-head .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+  }
+
+  .card.flush { padding: 0; overflow: auto; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+  .grid.top { align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+
+  .btn {
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-strong);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: var(--danger); }
+  .btn.small { padding: 4px 10px; font-size: 12.5px; border-radius: var(--radius-sm); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .input, select.input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+
+  select.input option { background: var(--modal-bg); color: var(--text); }
+
+  .toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .chip {
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .chip:hover { color: var(--text); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+  .chip.bad { color: var(--danger); }
+  .chip.bad.active { background: var(--danger-soft); border-color: var(--danger); }
+  .chip.tag { cursor: default; padding: 2px 10px; font-size: 12.5px; }
+
+  .badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.ok { background: var(--accent-soft); color: var(--accent); }
+
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-dim); font-weight: 500; text-align: left; white-space: nowrap; }
+  .table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .table tr:last-child td { border-bottom: 0; }
+  .table tr.conflict { background: var(--danger-soft); }
+  .table tr.conflict td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+  .table td.arg { max-width: 340px; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
+  .table td.src { color: var(--text-dim); white-space: nowrap; font-size: 12.5px; }
+  .table td.act { white-space: nowrap; text-align: right; }
+  .note { margin-top: 2px; color: var(--text-dim); font-family: var(--font); font-size: 12px; }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-strong);
+    font: 12px var(--mono);
+  }
+
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); }
+  .dot.ok { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .dot.err { background: var(--danger); box-shadow: 0 0 0 4px var(--danger-soft); }
+
+  .status { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .status strong { font-size: 18px; font-weight: 600; }
+
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
+  .facts dt { color: var(--text-dim); }
+  .facts dd { margin: 0; font-family: var(--mono); font-size: 12.5px; }
+
+  .errbox { margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); font-size: 13px; }
+  .errbox.bad { background: var(--danger-soft); color: var(--danger); }
+  .errbox div + div { margin-top: 4px; }
+
+  .out {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    max-height: 240px;
+    overflow: auto;
+    border-radius: var(--radius-md);
+    background: var(--editor-bg);
+    font: 12.5px/1.55 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .out:empty { display: none; }
+  .empty { padding: 28px; color: var(--text-dim); text-align: center; }
+  .empty.center { margin: auto; }
+
+  .list { display: flex; flex-direction: column; max-height: 62vh; overflow: auto; margin-top: 12px; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  .item:last-child { border-bottom: 0; }
+  .item .meta { min-width: 0; }
+  .item .meta strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+  .item .meta span { color: var(--text-dim); font-size: 12.5px; }
+
+  .files-group { margin: 14px 0 6px; padding: 0 8px; color: var(--text-dim); font-size: 12.5px; font-weight: 600; }
+
+  .file {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .file small { color: var(--text-dim); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file:hover { background: var(--surface-strong); }
+  .file.active { background: var(--accent-soft); }
+  .file.missing { opacity: 0.6; }
+
+  .ed-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
+  .ed-list { display: flex; flex-direction: column; min-height: 0; padding: 12px; }
+  .ed-list #fList { flex: 1; overflow: auto; margin-top: 6px; }
+  .ed-pane { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .ed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .ed-title { display: flex; flex-direction: column; min-width: 0; }
+  .ed-title small { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-actions { display: flex; align-items: center; gap: 10px; }
+  .ed-wrap { display: flex; flex: 1; min-height: 0; background: var(--editor-bg); }
+
+  .gutter {
+    min-width: 50px;
+    margin: 0;
+    padding: 12px 10px 32px;
+    border-right: 1px solid var(--border);
+    color: var(--text-dim);
+    font: 13px/20px var(--mono);
+    text-align: right;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #ta {
+    flex: 1;
+    padding: 12px 14px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: 13px/20px var(--mono);
+    white-space: pre;
+    overflow: auto;
+    resize: none;
+    tab-size: 4;
+  }
+
+  .ed-foot { display: flex; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12.5px; }
+
+  .diff {
+    max-height: 56vh;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font: 12.5px/1.6 var(--mono);
+  }
+
+  .dl { display: grid; grid-template-columns: 46px 46px 20px 1fr; min-width: max-content; white-space: pre; }
+  .dl.add { background: var(--add-bg); }
+  .dl.del { background: var(--del-bg); }
+  .dl.gap { display: block; padding: 2px 12px; color: var(--text-dim); }
+  .dl .no { padding-right: 8px; color: var(--text-dim); text-align: right; user-select: none; }
+  .dl .tx { padding-right: 14px; }
+
+  .gitdiff { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-md); font: 12px/1.55 var(--mono); }
+  .gl { min-width: max-content; padding: 0 12px; white-space: pre; }
+  .gl.add { background: var(--add-bg); }
+  .gl.del { background: var(--del-bg); }
+  .gl.hunk { color: var(--accent); }
+  .gl.meta { color: var(--text-dim); }
+
+  #modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-card {
+    width: min(580px, 92vw);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--modal-bg);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-card.wide { width: min(880px, 94vw); }
+  .modal-card h3:first-child { margin-top: 0; font-size: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .form label { display: flex; flex-direction: column; gap: 6px; color: var(--text-dim); font-size: 13px; }
+  .form .span2 { grid-column: span 2; }
+  .form .check { flex-direction: row; align-items: center; gap: 8px; }
+
+  .preview { margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--editor-bg); font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .warn { min-height: 20px; margin-top: 8px; color: var(--danger); font-size: 13px; }
+
+  .eff { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 8px; margin-bottom: 8px; }
+
+  .client { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .client:last-child { border-bottom: 0; }
+  .client strong { font-weight: 500; }
+  .client .dim { overflow-wrap: anywhere; font-size: 12.5px; }
+
+  #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+
+  .toast {
+    max-width: 420px;
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--modal-bg);
+    box-shadow: var(--shadow);
+    font-size: 13.5px;
+  }
+
+  .toast.error { border-left-color: var(--danger); }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 68px minmax(0, 1fr); }
+    .nav button span, .brand-text, .seg { display: none; }
+    .nav button { justify-content: center; }
+    .main { padding: 20px 18px 32px; }
+    .ed-layout { grid-template-columns: 210px minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="28" height="28" rx="9"></rect>
+        <path d="M21 11c-1.5-2-4-2.5-6-2-3 .8-3.5 4-1 5.5s6 2.2 6 5.2c0 3-4 4.3-7 3-1.2-.5-2-1.3-2.5-2.2"></path>
+      </svg>
+      <div class="brand-text"><strong>HyprForge</strong><span>Hyprland &amp; Serpantinum</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="overview" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg><span>Übersicht</span></button>
+      <button data-page="binds"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span>Keybinds</span></button>
+      <button data-page="rules"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M7 6.5h.01"></path></svg><span>Fenster &amp; Monitore</span></button>
+      <button data-page="editor"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg><span>Dotfiles-Editor</span></button>
+      <button data-page="backups"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>Backups &amp; Git</span></button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="seg" id="themeSwitch">
+      <button data-theme="system">System</button>
+      <button data-theme="light">Hell</button>
+      <button data-theme="dark">Dunkel</button>
+    </div>
+  </aside>
+  <main class="main" id="main"><div id="view"></div></main>
+</div>
+<div id="modal" hidden></div>
+<div id="toasts"></div>
+
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script>
+  const S = { home: '', theme: 'dark', page: '', hyprFiles: [], binds: [], rules: [], vars: {}, monitorLines: [], files: [], ver: null, q: '', cat: 'Alle', rq: '', editor: { path: null, original: '', dirty: false } };
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const base = p => p.slice(p.lastIndexOf('/') + 1);
+  const short = p => (S.home && p.startsWith(S.home + '/')) ? '~' + p.slice(S.home.length) : p;
+  const fmtDate = iso => iso ? new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+  const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  const fmtRun = r => [(r.out || '').trim(), (r.err || '').trim()].filter(Boolean).join('\n');
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hasFlag = (flags, f) => flags.slice(4).includes(f);
+
+  let bridge;
+  const call = (m, ...a) => new Promise(res => bridge[m](...a, r => {
+    try { res(JSON.parse(r)); } catch { res({ ok: false, error: String(r) }); }
+  }));
+
+  function toast(msg, kind = 'ok') {
+    const t = document.createElement('div');
+    t.className = 'toast ' + (kind === 'error' ? 'error' : '');
+    t.textContent = msg;
+    $('#toasts').appendChild(t);
+    setTimeout(() => t.remove(), kind === 'error' ? 6500 : 3200);
+  }
+
+  let modalCancel = null;
+  function openModal(html, wide = false, onCancel = null) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="modal-card ${wide ? 'wide' : ''}">${html}</div>`;
+    m.hidden = false;
+    modalCancel = onCancel;
+    return $('.modal-card', m);
+  }
+  function closeModal() {
+    $('#modal').hidden = true;
+    $('#modal').innerHTML = '';
+    const f = modalCancel;
+    modalCancel = null;
+    if (f) f();
+  }
+  function dismissModal() { modalCancel = null; closeModal(); }
+  $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+
+  function confirmBox(title, text, okLabel, danger = false) {
+    return new Promise(res => {
+      const card = openModal(`<h3>${esc(title)}</h3><div class="dim" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(text)}</div>
+        <div class="modal-actions"><button class="btn ghost" data-r="0">Abbrechen</button><button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(okLabel)}</button></div>`, false, () => res(false));
+      card.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { dismissModal(); res(b.dataset.r === '1'); });
+    });
+  }
+
+  function diffLines(a, b) {
+    const A = a.split('\n'), B = b.split('\n');
+    let s = 0;
+    while (s < A.length && s < B.length && A[s] === B[s]) s++;
+    let ea = A.length, eb = B.length;
+    while (ea > s && eb > s && A[ea - 1] === B[eb - 1]) { ea--; eb--; }
+    const ops = [];
+    for (let i = 0; i < s; i++) ops.push({ t: ' ', l: A[i] });
+    const n = ea - s, m = eb - s;
+    if (n * m > 4e6) {
+      for (let i = s; i < ea; i++) ops.push({ t: '-', l: A[i] });
+      for (let j = s; j < eb; j++) ops.push({ t: '+', l: B[j] });
+    } else {
+      const w = m + 1, dp = new Uint32Array((n + 1) * w);
+      for (let i = n - 1; i >= 0; i--)
+        for (let j = m - 1; j >= 0; j--)
+          dp[i * w + j] = A[s + i] === B[s + j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+      let i = 0, j = 0;
+      while (i < n && j < m) {
+        if (A[s + i] === B[s + j]) { ops.push({ t: ' ', l: A[s + i] }); i++; j++; }
+        else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) { ops.push({ t: '-', l: A[s + i] }); i++; }
+        else { ops.push({ t: '+', l: B[s + j] }); j++; }
+      }
+      while (i < n) { ops.push({ t: '-', l: A[s + i] }); i++; }
+      while (j < m) { ops.push({ t: '+', l: B[s + j] }); j++; }
+    }
+    for (let i = ea; i < A.length; i++) ops.push({ t: ' ', l: A[i] });
+    return ops;
+  }
+
+  function renderDiff(ops) {
+    const keep = new Array(ops.length).fill(false);
+    ops.forEach((o, i) => {
+      if (o.t === ' ') return;
+      for (let k = Math.max(0, i - 3); k <= Math.min(ops.length - 1, i + 3); k++) keep[k] = true;
+    });
+    if (!keep.some(Boolean)) return '<div class="empty">Keine Änderungen.</div>';
+    let a = 0, b = 0, html = '', gap = false;
+    ops.forEach((o, i) => {
+      if (o.t !== '+') a++;
+      if (o.t !== '-') b++;
+      if (!keep[i]) { gap = true; return; }
+      if (gap) { html += '<div class="dl gap">…</div>'; gap = false; }
+      const cls = o.t === '+' ? 'add' : o.t === '-' ? 'del' : '';
+      html += `<div class="dl ${cls}"><span class="no">${o.t === '+' ? '' : a}</span><span class="no">${o.t === '-' ? '' : b}</span><span>${o.t === ' ' ? '' : o.t}</span><span class="tx">${esc(o.l) || ' '}</span></div>`;
+    });
+    return html;
+  }
+
+  function showDiff(title, a, b, okLabel) {
+    return new Promise(res => {
+      const ops = diffLines(a, b);
+      const add = ops.filter(o => o.t === '+').length, del = ops.filter(o => o.t === '-').length;
+      const card = openModal(`<h3>${esc(title)}</h3><div class="dim" style="margin-bottom:12px">${add} hinzugefügt, ${del} entfernt</div>
+        <div class="diff">${renderDiff(ops)}</div>
+        <div class="modal-actions"><button class="btn ghost" data-r="0">${okLabel ? 'Abbrechen' : 'Schließen'}</button>${okLabel ? `<button class="btn primary" data-r="1">${esc(okLabel)}</button>` : ''}</div>`, true, () => res(false));
+      card.querySelectorAll('[data-r]').forEach(btn => btn.onclick = () => { dismissModal(); res(btn.dataset.r === '1'); });
+    });
+  }
+
+  function colorGit(text) {
+    return text.split('\n').map(l => {
+      let c = '';
+      if (l.startsWith('+++') || l.startsWith('---') || l.startsWith('diff ') || l.startsWith('index ')) c = 'meta';
+      else if (l.startsWith('@@')) c = 'hunk';
+      else if (l.startsWith('+')) c = 'add';
+      else if (l.startsWith('-')) c = 'del';
+      return `<div class="gl ${c}">${esc(l) || ' '}</div>`;
+    }).join('');
+  }
+
+  function applyTheme(t) {
+    S.theme = t;
+    const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('#themeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  }
+
+  const head = (t, s, actions = '') => `<div class="page-head"><div><h1>${esc(t)}</h1><div class="sub">${esc(s)}</div></div><div class="actions">${actions}</div></div>`;
+
+  const MODS = { WIN: 'SUPER', LOGO: 'SUPER', MOD4: 'SUPER', SUPER: 'SUPER', CONTROL: 'CTRL', CTRL: 'CTRL', MOD1: 'ALT', ALT: 'ALT', SHIFT: 'SHIFT', CAPS: 'CAPS', MOD2: 'MOD2', MOD3: 'MOD3', MOD5: 'MOD5' };
+  const CATS = ['Serpantinum', 'Launcher', 'Anwendungen', 'Workspaces', 'Fenster', 'Medien', 'Screenshots', 'Sonstiges'];
+  const KEYS = ['Return', 'space', 'Tab', 'Escape', 'Print', 'left', 'right', 'up', 'down', 'XF86AudioRaiseVolume', 'XF86AudioLowerVolume', 'XF86AudioMute', 'XF86AudioMicMute', 'XF86AudioPlay', 'XF86AudioNext', 'XF86AudioPrev', 'XF86MonBrightnessUp', 'XF86MonBrightnessDown', 'mouse:272', 'mouse:273', 'mouse_down', 'mouse_up'];
+  const DISPS = ['exec', 'execr', 'killactive', 'closewindow', 'workspace', 'movetoworkspace', 'movetoworkspacesilent', 'togglespecialworkspace', 'togglefloating', 'fullscreen', 'movefocus', 'movewindow', 'resizeactive', 'resizewindow', 'togglesplit', 'pseudo', 'pin', 'cyclenext', 'swapwindow', 'centerwindow', 'togglegroup', 'changegroupactive', 'layoutmsg', 'submap', 'global', 'dpms', 'exit'];
+  const EFFECTS = { float: '', tile: '', center: '', pin: '', fullscreen: '', size: '800 600', move: '100 100', workspace: '2', opacity: '0.9' };
+  const RULE_KEYS = { class: 'class', title: 'title', initialclass: 'initialClass', initialtitle: 'initialTitle', initial_class: 'initialClass', initial_title: 'initialTitle' };
+
+  function normMods(raw) {
+    const r = raw.replace(/\$(\w+)/g, (m, n) => S.vars[n] ?? m);
+    return [...new Set(r.toUpperCase().split(/[\s_+]+/).filter(Boolean).map(x => MODS[x] || x))].sort().join('+');
+  }
+
+  function categorize(b) {
+    const a = (b.disp + ' ' + b.arg + ' ' + b.key).toLowerCase();
+    if (/serpantinum/.test(a)) return 'Serpantinum';
+    if (/grim|slurp|hyprshot|grimblast|screenshot|swappy|satty/.test(a)) return 'Screenshots';
+    if (/^xf86/.test(b.key.toLowerCase()) || /playerctl|wpctl|pactl|brightnessctl/.test(a)) return 'Medien';
+    if (/rofi|wofi|fuzzel|tofi|anyrun|walker|launcher|drun/.test(a)) return 'Launcher';
+    if (/workspace/.test(b.disp)) return 'Workspaces';
+    if (/^(killactive|closewindow|fullscreen|fullscreenstate|togglefloating|movefocus|movewindow|resizeactive|resizewindow|pin|pseudo|togglesplit|cyclenext|swapwindow|centerwindow|bringactivetotop|layoutmsg|togglegroup|changegroupactive|movegroupwindow|moveintogroup|moveoutofgroup)$/.test(b.disp)) return 'Fenster';
+    if (b.disp === 'exec' || b.disp === 'execr') return 'Anwendungen';
+    return 'Sonstiges';
+  }
+
+  const cutComment = body => {
+    const c = body.search(/(?<!#)#(?!#)/);
+    return c < 0 ? [body, ''] : [body.slice(0, c), body.slice(c + 1).trim()];
+  };
+
+  function parseBind(raw) {
+    const m = raw.match(/^\s*(bind[a-z]*)\s*=\s*(.*)$/);
+    if (!m) return null;
+    const [body, comment] = cutComment(m[2]);
+    const p = body.split(',');
+    if (p.length < 3) return null;
+    const flags = m[1], d = hasFlag(flags, 'd');
+    const b = { flags, mods: p[0].trim(), key: p[1].trim(), desc: d ? (p[2] || '').trim() : '', disp: (d ? p[3] : p[2] || '').trim(), arg: p.slice(d ? 4 : 3).join(',').trim(), comment };
+    b.cat = categorize(b);
+    return b;
+  }
+
+  function setMatch(r, key, val) {
+    const k = RULE_KEYS[key.toLowerCase()];
+    if (k) r[k] = val.trim(); else r.extra.push({ key, value: val.trim() });
+  }
+
+  function parseRule(raw) {
+    const m = raw.match(/^\s*(windowrulev2|windowrule)\s*=\s*(.*)$/);
+    if (!m) return null;
+    const [body] = cutComment(m[2]);
+    const r = { syntax: m[1] === 'windowrulev2' ? 'v2' : 'v1', effects: [], extra: [], class: '', title: '', initialClass: '', initialTitle: '' };
+    let mm;
+    for (const t of body.split(',').map(x => x.trim()).filter(Boolean)) {
+      if ((mm = t.match(/^match:(\S+)\s*(.*)$/))) { r.syntax = 'new'; setMatch(r, mm[1], mm[2]); }
+      else if ((mm = t.match(/^([A-Za-z_]+):(.*)$/))) setMatch(r, mm[1], mm[2]);
+      else {
+        const sp = t.indexOf(' ');
+        r.effects.push({ name: sp < 0 ? t : t.slice(0, sp), value: sp < 0 ? '' : t.slice(sp + 1).trim() });
+      }
+    }
+    if (r.syntax === 'new') r.effects.forEach(e => { if (/^(on|true|yes)$/i.test(e.value)) e.value = ''; });
+    if (r.syntax === 'v1' && !r.class && !r.title && !r.extra.length && r.effects.length === 2) {
+      const e = r.effects.pop();
+      r.class = e.name + (e.value ? ' ' + e.value : '');
+    }
+    return r;
+  }
+
+  function buildBind(v) {
+    const f = [v.mods, v.key];
+    if (hasFlag(v.flags, 'd')) f.push(v.desc);
+    f.push(v.disp);
+    if (v.arg) f.push(v.arg);
+    return `${v.flags} = ${f.join(', ')}${v.arg ? '' : ','}${v.comment ? ' # ' + v.comment : ''}`;
+  }
+
+  function buildRule(v) {
+    const ms = [];
+    if (v.syntax === 'new') {
+      if (v.class) ms.push('match:class ' + v.class);
+      if (v.title) ms.push('match:title ' + v.title);
+      if (v.initialClass) ms.push('match:initial_class ' + v.initialClass);
+      if (v.initialTitle) ms.push('match:initial_title ' + v.initialTitle);
+      v.extra.forEach(x => ms.push(`match:${x.key} ${x.value}`));
+      return [`windowrule = ${[...v.effects.map(e => `${e.name} ${e.value || 'on'}`), ...ms].join(', ')}`];
+    }
+    if (v.class) ms.push('class:' + v.class);
+    if (v.title) ms.push('title:' + v.title);
+    if (v.initialClass) ms.push('initialClass:' + v.initialClass);
+    if (v.initialTitle) ms.push('initialTitle:' + v.initialTitle);
+    v.extra.forEach(x => ms.push(`${x.key}:${x.value}`));
+    return v.effects.map(e => `windowrulev2 = ${e.name}${e.value ? ' ' + e.value : ''}, ${ms.join(', ')}`);
+  }
+
+  function bindSig(b) {
+    return [b.submap || '', normMods(b.mods), b.key.toLowerCase(), hasFlag(b.flags, 'r') ? 'r' : ''].join('|');
+  }
+
+  function parseHypr() {
+    S.vars = {}; S.binds = []; S.rules = []; S.monitorLines = [];
+    for (const f of S.hyprFiles)
+      f.content.split('\n').forEach(l => {
+        const m = l.match(/^\s*\$(\w+)\s*=\s*([^#]*)/);
+        if (m) S.vars[m[1]] = m[2].trim();
+      });
+    for (const f of S.hyprFiles) {
+      let submap = '';
+      f.content.split('\n').forEach((raw, line) => {
+        const sm = raw.match(/^\s*submap\s*=\s*(\S+)/);
+        if (sm) { submap = sm[1] === 'reset' ? '' : sm[1]; return; }
+        const b = parseBind(raw);
+        if (b) { Object.assign(b, { id: S.binds.length, file: f.path, line, raw, submap }); S.binds.push(b); return; }
+        const r = parseRule(raw);
+        if (r) { Object.assign(r, { id: S.rules.length, file: f.path, line, raw }); S.rules.push(r); return; }
+        const mo = raw.match(/^\s*monitor\s*=\s*(.*)$/);
+        if (mo) S.monitorLines.push({ text: cutComment(mo[1])[0].trim(), file: f.path, line });
+      });
+    }
+    const groups = new Map();
+    S.binds.forEach(b => { b.sig = bindSig(b); if (!groups.has(b.sig)) groups.set(b.sig, []); groups.get(b.sig).push(b); });
+    S.binds.forEach(b => { const g = groups.get(b.sig); b.conflicts = g.length > 1 ? g.filter(x => x !== b) : []; });
+  }
+
+  async function loadHypr() {
+    S.hyprFiles = await call('hyprFiles');
+    parseHypr();
+  }
+
+  async function mutate(file, line, raw, repl) {
+    const cur = await call('readFile', file);
+    if (!cur.ok) { toast(cur.error, 'error'); return false; }
+    const lines = cur.content.split('\n');
+    if (line != null) {
+      if (lines[line] !== raw) { toast('Die Datei wurde außerhalb von HyprForge geändert. Die Ansicht wird neu geladen.', 'error'); return false; }
+      const ind = raw.match(/^\s*/)[0];
+      lines.splice(line, 1, ...repl.map(l => ind + l));
+    } else {
+      const at = lines.length && lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
+      lines.splice(at, 0, ...repl);
+    }
+    const r = await call('saveFile', file, lines.join('\n'));
+    if (!r.ok) { toast(r.error, 'error'); return false; }
+    toast('Gespeichert, Backup angelegt');
+    return true;
+  }
+
+  async function applyConfig() {
+    const r = await call('reload');
+    const e = (r.errors || '').trim();
+    if (!r.ok) toast('hyprctl reload fehlgeschlagen: ' + fmtRun(r), 'error');
+    else if (e) toast('Neu geladen, aber mit Konfigurationsfehlern:\n' + e, 'error');
+    else toast('Konfiguration neu geladen');
+  }
+
+  async function pageOverview(el) {
+    el.innerHTML = head('Übersicht', 'Status von Hyprland und deiner Konfiguration') + '<div class="empty">Wird geladen …</div>';
+    const o = await call('overview');
+    let ver = null;
+    try { ver = JSON.parse(o.version.out); } catch { }
+    S.ver = ver && ver.version ? ver.version : null;
+    const running = o.version.ok && ver;
+    const errs = (o.errors.out || '').trim();
+    const fileRows = o.files.filter(f => f.group !== 'Serpantinum' && f.group !== 'Dotfiles-Repo' && f.exists)
+      .map(f => `<tr><td>${esc(base(f.path))}<div class="note">${esc(short(f.path))}</div></td><td class="src">${fmtDate(f.modified)}</td></tr>`).join('');
+    const dirRows = o.dirs.map(d => `<tr><td>${esc(d.label)} (Ordner)<div class="note">${esc(short(d.path))}${d.exists ? ', ' + d.files + ' Dateien' : ''}</div></td><td class="src">${d.exists ? fmtDate(d.modified) : '<span class="badge">nicht gefunden</span>'}</td></tr>`).join('');
+    el.innerHTML = head('Übersicht', 'Status von Hyprland und deiner Konfiguration') + `
+      <div class="grid cols-2 top">
+        <div class="card">
+          <div class="status"><span class="dot ${running ? 'ok' : 'err'}"></span><strong>${running ? 'Hyprland ' + esc(ver.version || ver.tag || '') : 'Hyprland nicht erreichbar'}</strong></div>
+          ${running ? `<dl class="facts"><dt>Branch</dt><dd>${esc(ver.branch || '–')}</dd><dt>Commit</dt><dd>${esc((ver.commit || '').slice(0, 10) || '–')}</dd></dl>`
+            : `<div class="dim">${esc((o.version.err || 'hyprctl wurde nicht gefunden oder es läuft keine Hyprland-Sitzung.').trim())}</div>`}
+          <div id="errBox"></div>
+        </div>
+        <div class="card">
+          <h2>Schnellaktionen</h2>
+          <div class="row">
+            <button class="btn primary" id="qaReload">Config neu laden</button>
+            <button class="btn" id="qaCheck">Syntax prüfen</button>
+            <button class="btn" id="qaBackup">Backup erstellen</button>
+            <button class="btn" id="qaGit">Git-Status</button>
+          </div>
+          <pre class="out" id="qaOut"></pre>
+        </div>
+        <div class="card flush" style="grid-column:1/-1">
+          <table class="table"><thead><tr><th>Konfiguration</th><th>Zuletzt geändert</th></tr></thead><tbody>${fileRows}${dirRows}</tbody></table>
+        </div>
+      </div>`;
+    const setErrors = txt => {
+      const t = (txt || '').trim();
+      $('#errBox').innerHTML = t ? `<div class="errbox bad">${t.split('\n').map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<div class="errbox">Keine Konfigurationsfehler.</div>';
+    };
+    setErrors(errs);
+    const out = t => { $('#qaOut').textContent = t || '(keine Ausgabe)'; };
+    $('#qaReload').onclick = async () => {
+      const r = await call('reload');
+      setErrors(r.errors);
+      out(fmtRun(r));
+      toast(r.ok ? ((r.errors || '').trim() ? 'Neu geladen, aber mit Fehlern' : 'Konfiguration neu geladen') : 'Neuladen fehlgeschlagen', r.ok && !(r.errors || '').trim() ? 'ok' : 'error');
+    };
+    $('#qaCheck').onclick = async () => {
+      const r = await call('configErrors');
+      setErrors(r.out);
+      out(r.ok ? ((r.out || '').trim() || 'Keine Konfigurationsfehler.') : fmtRun(r));
+    };
+    $('#qaBackup').onclick = async () => {
+      const r = await call('backupAll');
+      out(`${r.count} Dateien gesichert.`);
+      toast(`${r.count} Dateien gesichert`);
+    };
+    $('#qaGit').onclick = async () => {
+      const r = await call('gitStatus');
+      if (!r.exists) { out('Kein Dotfiles-Ordner gefunden: ' + r.path); return; }
+      out(r.status.ok ? r.status.out.trim() : fmtRun(r.status));
+    };
+  }
+
+  async function pageBinds(el) {
+    await loadHypr();
+    if (!S.hyprFiles.length) {
+      el.innerHTML = head('Keybinds', 'Tastenkürzel aus hyprland.conf') + '<div class="card empty">Unter ~/.config/hypr/hyprland.conf wurde keine Datei gefunden.</div>';
+      return;
+    }
+    S.q = ''; S.cat = 'Alle';
+    const conflicts = S.binds.filter(b => b.conflicts.length).length;
+    const counts = Object.fromEntries(CATS.map(c => [c, S.binds.filter(b => b.cat === c).length]));
+    el.innerHTML = head('Keybinds', `${S.binds.length} Einträge aus ${S.hyprFiles.length} Dateien`,
+      '<button class="btn" id="bApply">Anwenden</button><button class="btn primary" id="bNew">Neuer Keybind</button>') + `
+      <div class="toolbar">
+        <input class="input" id="bSearch" style="max-width:340px" placeholder="Taste, Aktion oder Argument suchen">
+        <div class="chips" id="bChips">
+          <button class="chip active" data-cat="Alle">Alle (${S.binds.length})</button>
+          ${CATS.filter(c => counts[c]).map(c => `<button class="chip" data-cat="${c}">${c} (${counts[c]})</button>`).join('')}
+          ${conflicts ? `<button class="chip bad" data-cat="Konflikte">Konflikte (${conflicts})</button>` : ''}
+        </div>
+      </div>
+      <div class="card flush"><table class="table"><thead><tr><th>Modifikator</th><th>Taste</th><th>Aktion</th><th>Argument</th><th>Kategorie</th><th>Quelle</th><th></th></tr></thead><tbody id="bRows"></tbody></table></div>`;
+    const draw = () => {
+      const q = S.q.toLowerCase();
+      const rows = S.binds.filter(b => {
+        if (S.cat === 'Konflikte' && !b.conflicts.length) return false;
+        if (S.cat !== 'Alle' && S.cat !== 'Konflikte' && b.cat !== S.cat) return false;
+        return !q || [b.mods, b.key, b.disp, b.arg, b.comment, b.desc].join(' ').toLowerCase().includes(q);
+      });
+      $('#bRows').innerHTML = rows.length ? rows.map(b => `
+        <tr class="${b.conflicts.length ? 'conflict' : ''}">
+          <td><span class="kbd">${esc(b.mods || '–')}</span></td>
+          <td><span class="kbd">${esc(b.key)}</span>${b.conflicts.length ? ` <span class="badge danger" title="${esc(b.conflicts.map(c => base(c.file) + ':' + (c.line + 1)).join(', '))}">Konflikt</span>` : ''}</td>
+          <td>${esc(b.disp)}${b.submap ? `<div class="note">Submap ${esc(b.submap)}</div>` : ''}</td>
+          <td class="arg">${esc(b.arg)}${b.comment || b.desc ? `<div class="note">${esc(b.desc || b.comment)}</div>` : ''}</td>
+          <td><span class="chip tag">${b.cat}</span></td>
+          <td class="src">${esc(base(b.file))}:${b.line + 1}</td>
+          <td class="act"><button class="btn small" data-act="edit" data-id="${b.id}">Bearbeiten</button> <button class="btn small danger" data-act="del" data-id="${b.id}">Löschen</button></td>
+        </tr>`).join('') : '<tr><td colspan="7" class="empty">Keine Treffer.</td></tr>';
+    };
+    draw();
+    $('#bSearch').oninput = e => { S.q = e.target.value; draw(); };
+    $('#bChips').onclick = e => {
+      const c = e.target.closest('[data-cat]');
+      if (!c) return;
+      S.cat = c.dataset.cat;
+      document.querySelectorAll('#bChips .chip').forEach(x => x.classList.toggle('active', x === c));
+      draw();
+    };
+    $('#bRows').onclick = async e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const b = S.binds[+btn.dataset.id];
+      if (btn.dataset.act === 'edit') bindModal(b);
+      else if (await confirmBox('Keybind löschen', b.raw.trim(), 'Löschen', true)) {
+        await mutate(b.file, b.line, b.raw, []);
+        pageBinds($('#view'));
+      }
+    };
+    $('#bNew').onclick = () => bindModal(null);
+    $('#bApply').onclick = applyConfig;
+  }
+
+  function bindModal(b) {
+    const isNew = !b;
+    const c = b || { flags: 'bind', mods: S.vars.mainMod ? '$mainMod' : 'SUPER', key: '', desc: '', disp: 'exec', arg: '', comment: '', submap: '' };
+    const types = ['bind', 'binde', 'bindl', 'bindel', 'bindm', 'bindr', 'bindn', 'bindd'];
+    if (!types.includes(c.flags)) types.push(c.flags);
+    const chips = ['SUPER', 'SHIFT', 'CTRL', 'ALT', ...Object.entries(S.vars).filter(([, v]) => v && v.toUpperCase().split(/[\s_+]+/).every(t => MODS[t])).map(([k]) => '$' + k)];
+    const card = openModal(`
+      <h3>${isNew ? 'Neuer Keybind' : 'Keybind bearbeiten'}</h3>
+      <div class="form">
+        <label>Typ<select class="input" id="f-flags">${types.map(t => `<option ${t === c.flags ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>Taste<input class="input" id="f-key" list="dl-keys" value="${esc(c.key)}" placeholder="z. B. Return"></label>
+        <div class="span2"><div class="dim" style="font-size:13px;margin-bottom:6px">Modifikator</div>
+          <input class="input" id="f-mods" value="${esc(c.mods)}" placeholder="SUPER SHIFT">
+          <div class="chips" style="margin-top:8px">${chips.map(m => `<button type="button" class="chip" data-mod="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
+        <label>Dispatcher<input class="input" id="f-disp" list="dl-disp" value="${esc(c.disp)}"></label>
+        <label>Argument<input class="input" id="f-arg" value="${esc(c.arg)}" placeholder="z. B. kitty"></label>
+        <label class="span2" id="descRow">Beschreibung (nur bindd)<input class="input" id="f-desc" value="${esc(c.desc)}"></label>
+        <label class="${isNew ? '' : 'span2'}">Kommentar (optional)<input class="input" id="f-comment" value="${esc(c.comment)}"></label>
+        ${isNew ? `<label>Ziel-Datei<select class="input" id="f-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
+      </div>
+      <datalist id="dl-keys">${KEYS.map(k => `<option value="${k}">`).join('')}</datalist>
+      <datalist id="dl-disp">${DISPS.map(k => `<option value="${k}">`).join('')}</datalist>
+      <div class="preview" id="f-prev"></div>
+      <div class="warn" id="f-warn"></div>
+      <div class="modal-actions"><button class="btn ghost" id="f-cancel">Abbrechen</button><button class="btn primary" id="f-save">Speichern</button></div>`);
+    const g = id => $('#' + id, card);
+    const vals = () => ({ flags: g('f-flags').value, mods: g('f-mods').value.trim(), key: g('f-key').value.trim(), desc: g('f-desc').value.trim(), disp: g('f-disp').value.trim(), arg: g('f-arg').value.trim(), comment: g('f-comment').value.trim() });
+    const refresh = () => {
+      const v = vals();
+      g('descRow').hidden = !hasFlag(v.flags, 'd');
+      g('f-prev').textContent = buildBind(v);
+      const toks = v.mods.split(/\s+/).map(t => t.toLowerCase());
+      card.querySelectorAll('[data-mod]').forEach(ch => ch.classList.toggle('active', toks.includes(ch.dataset.mod.toLowerCase())));
+      const sig = bindSig({ submap: c.submap, mods: v.mods, key: v.key, flags: v.flags });
+      const clash = v.key ? S.binds.filter(x => x !== b && x.sig === sig) : [];
+      g('f-warn').textContent = clash.length ? 'Diese Kombination ist bereits belegt: ' + clash.map(x => `${x.disp} ${x.arg} (${base(x.file)}:${x.line + 1})`).join('; ') : '';
+    };
+    card.addEventListener('input', refresh);
+    card.addEventListener('change', refresh);
+    card.querySelectorAll('[data-mod]').forEach(ch => ch.onclick = () => {
+      const t = g('f-mods').value.split(/\s+/).filter(Boolean);
+      const i = t.findIndex(x => x.toLowerCase() === ch.dataset.mod.toLowerCase());
+      if (i < 0) t.push(ch.dataset.mod); else t.splice(i, 1);
+      g('f-mods').value = t.join(' ');
+      refresh();
+    });
+    refresh();
+    g('f-cancel').onclick = dismissModal;
+    g('f-save').onclick = async () => {
+      const v = vals();
+      if (!v.key || !v.disp) { toast('Taste und Dispatcher sind Pflichtfelder', 'error'); return; }
+      const file = isNew ? g('f-file').value : b.file;
+      await mutate(file, isNew ? null : b.line, isNew ? null : b.raw, [buildBind(v)]);
+      dismissModal();
+      pageBinds($('#view'));
+    };
+  }
+
+  const versionBelow = (s, major, minor) => {
+    const p = String(s).split('.').map(Number);
+    return p[0] < major || (p[0] === major && p[1] < minor);
+  };
+
+  async function pageRules(el) {
+    await loadHypr();
+    if (!S.ver) {
+      const v = await call('version');
+      try { S.ver = JSON.parse(v.out).version || null; } catch { }
+    }
+    S.rq = '';
+    el.innerHTML = head('Fenster & Monitore', 'Fensterregeln strukturiert bearbeiten', '<button class="btn" id="rApply">Anwenden</button><button class="btn primary" id="rNew">Neue Regel</button>') + `
+      <div class="toolbar"><input class="input" id="rSearch" style="max-width:340px" placeholder="Regeln durchsuchen"></div>
+      <div class="card flush" style="margin-bottom:16px"><table class="table"><thead><tr><th>Fenster</th><th>Effekte</th><th>Syntax</th><th>Quelle</th><th></th></tr></thead><tbody id="rRows"></tbody></table></div>
+      <div class="grid cols-2 top">
+        <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Offene Fenster</h2><button class="btn small" id="rClients">Fenster einlesen</button></div><div id="clientBox" class="dim">Liest hyprctl clients aus. Ein Klick übernimmt Klasse und Titel in eine neue Regel.</div></div>
+        <div class="card"><h2>Monitore</h2><div id="monBox" class="dim">Wird geladen …</div></div>
+      </div>`;
+    const draw = () => {
+      const q = S.rq.toLowerCase();
+      const rows = S.rules.filter(r => !q || [r.class, r.title, r.initialClass, r.initialTitle, ...r.effects.map(e => e.name + ' ' + e.value)].join(' ').toLowerCase().includes(q));
+      $('#rRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td>${[['Klasse', r.class], ['Titel', r.title], ['Start-Klasse', r.initialClass], ['Start-Titel', r.initialTitle], ...r.extra.map(x => [x.key, x.value])].filter(x => x[1]).map(x => `<div><span class="dim">${esc(x[0])}</span> <span class="kbd">${esc(x[1])}</span></div>`).join('') || '<span class="dim">alle Fenster</span>'}</td>
+          <td><div class="chips">${r.effects.map(e => `<span class="chip tag">${esc(e.name)}${e.value ? ' ' + esc(e.value) : ''}</span>`).join('')}</div></td>
+          <td><span class="badge ${r.syntax === 'new' ? 'ok' : ''}">${r.syntax === 'new' ? 'neu' : r.syntax}</span></td>
+          <td class="src">${esc(base(r.file))}:${r.line + 1}</td>
+          <td class="act"><button class="btn small" data-act="edit" data-id="${r.id}">Bearbeiten</button> <button class="btn small danger" data-act="del" data-id="${r.id}">Löschen</button></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty">Keine Fensterregeln gefunden.</td></tr>';
+    };
+    draw();
+    $('#rSearch').oninput = e => { S.rq = e.target.value; draw(); };
+    $('#rRows').onclick = async e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const r = S.rules[+btn.dataset.id];
+      if (btn.dataset.act === 'edit') ruleModal(r);
+      else if (await confirmBox('Regel löschen', r.raw.trim(), 'Löschen', true)) {
+        await mutate(r.file, r.line, r.raw, []);
+        pageRules($('#view'));
+      }
+    };
+    $('#rNew').onclick = () => ruleModal(null);
+    $('#rApply').onclick = applyConfig;
+
+    let clients = [];
+    $('#rClients').onclick = async () => {
+      const r = await call('clients');
+      try { clients = JSON.parse(r.out); } catch { clients = []; }
+      $('#clientBox').innerHTML = clients.length ? clients.map((w, i) => `
+        <div class="client"><div><strong>${esc(w.class || '(ohne Klasse)')}</strong><div class="dim">${esc(w.title || '')}</div></div><button class="btn small" data-c="${i}">Regel anlegen</button></div>`).join('')
+        : esc(r.ok ? 'Keine offenen Fenster gefunden.' : fmtRun(r) || 'hyprctl clients ist fehlgeschlagen.');
+    };
+    $('#clientBox').onclick = e => {
+      const btn = e.target.closest('[data-c]');
+      if (btn) { const w = clients[+btn.dataset.c]; ruleModal(null, { class: w.class || '', title: w.title || '', exact: true }); }
+    };
+
+    const mon = await call('monitors');
+    let list = [];
+    try { list = JSON.parse(mon.out); } catch { }
+    const cfg = S.monitorLines.map(m => `<div class="client"><span class="kbd">${esc(m.text)}</span><span class="dim">${esc(base(m.file))}:${m.line + 1}</span></div>`).join('');
+    $('#monBox').innerHTML = (list.length ? list.map(m => `
+        <div class="client"><div><strong>${esc(m.name)}</strong><div class="dim">${esc(m.description || '')}</div></div>
+        <div class="dim" style="text-align:right">${m.width}×${m.height} bei ${Number(m.refreshRate).toFixed(2)} Hz<br>Position ${m.x}, ${m.y}, Skalierung ${m.scale}</div></div>`).join('')
+      : `<div>${esc(mon.ok ? 'Keine Monitore gemeldet.' : 'Live-Daten nicht verfügbar.')}</div>`)
+      + (cfg ? `<h3>In der Konfiguration</h3>${cfg}` : '');
+  }
+
+  function ruleModal(r, pre = {}) {
+    const isNew = !r;
+    const syntaxDefault = S.ver && versionBelow(S.ver, 0, 53) ? 'v2' : 'new';
+    const c = r ? { ...r, syntax: r.syntax === 'new' ? 'new' : 'v2' }
+      : { syntax: syntaxDefault, effects: [{ name: 'float', value: '' }], class: pre.class || '', title: pre.title || '', initialClass: '', initialTitle: '', extra: [] };
+    const eff = c.effects.map(e => ({ ...e }));
+    const card = openModal(`
+      <h3>${isNew ? 'Neue Fensterregel' : 'Fensterregel bearbeiten'}</h3>
+      <div class="form">
+        <label>Syntax<select class="input" id="r-syntax"><option value="new" ${c.syntax === 'new' ? 'selected' : ''}>Neu (Hyprland 0.53 und neuer)</option><option value="v2" ${c.syntax === 'v2' ? 'selected' : ''}>Klassisch (windowrulev2)</option></select></label>
+        <label class="check" style="padding-top:22px"><input type="checkbox" id="r-exact" ${pre.exact ? 'checked' : ''}> Werte wörtlich treffen (escapen und verankern)</label>
+        <label>Klasse<input class="input" id="r-class" value="${esc(c.class)}"></label>
+        <label>Titel<input class="input" id="r-title" value="${esc(c.title)}"></label>
+        <label>Start-Klasse<input class="input" id="r-iclass" value="${esc(c.initialClass)}"></label>
+        <label>Start-Titel<input class="input" id="r-ititle" value="${esc(c.initialTitle)}"></label>
+        ${isNew ? `<label class="span2">Ziel-Datei<select class="input" id="r-file">${S.hyprFiles.map(f => `<option value="${esc(f.path)}">${esc(short(f.path))}</option>`).join('')}</select></label>` : ''}
+      </div>
+      <h3>Effekte</h3>
+      <div id="r-effs"></div>
+      <div class="chips" id="r-quick">${Object.keys(EFFECTS).map(k => `<button type="button" class="chip" data-q="${k}">+ ${k}</button>`).join('')}</div>
+      <datalist id="dl-eff">${Object.keys(EFFECTS).map(k => `<option value="${k}">`).join('')}</datalist>
+      <div class="preview" id="r-prev"></div>
+      <div class="warn" id="r-warn"></div>
+      <div class="modal-actions"><button class="btn ghost" id="r-cancel">Abbrechen</button><button class="btn primary" id="r-save">Speichern</button></div>`);
+    const g = id => $('#' + id, card);
+    const wrap = v => v && g('r-exact').checked ? `^(${escRe(v)})$` : v;
+    const vals = () => ({
+      syntax: g('r-syntax').value, effects: eff.filter(e => e.name.trim()).map(e => ({ name: e.name.trim(), value: e.value.trim() })),
+      class: wrap(g('r-class').value.trim()), title: wrap(g('r-title').value.trim()),
+      initialClass: wrap(g('r-iclass').value.trim()), initialTitle: wrap(g('r-ititle').value.trim()), extra: c.extra
+    });
+    const valid = v => v.effects.length > 0 && (v.class || v.title || v.initialClass || v.initialTitle || v.extra.length);
+    const refresh = () => {
+      const v = vals();
+      g('r-prev').textContent = valid(v) ? buildRule(v).join('\n') : '';
+      g('r-warn').textContent = valid(v) ? '' : 'Mindestens ein Effekt und ein Fenster-Kriterium (Klasse oder Titel) sind nötig.';
+    };
+    const drawEff = () => {
+      g('r-effs').innerHTML = eff.map((e, i) => `<div class="eff"><input class="input" list="dl-eff" data-i="${i}" data-k="name" value="${esc(e.name)}" placeholder="Effekt"><input class="input" data-i="${i}" data-k="value" value="${esc(e.value)}" placeholder="Wert, leer bedeutet an"><button type="button" class="btn small danger" data-rm="${i}">Entfernen</button></div>`).join('');
+      refresh();
+    };
+    card.addEventListener('input', e => {
+      const t = e.target;
+      if (t.dataset && t.dataset.k) eff[+t.dataset.i][t.dataset.k] = t.value;
+      refresh();
+    });
+    card.addEventListener('change', refresh);
+    card.addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm]'), q = e.target.closest('[data-q]');
+      if (rm) { eff.splice(+rm.dataset.rm, 1); drawEff(); }
+      if (q) { eff.push({ name: q.dataset.q, value: EFFECTS[q.dataset.q] }); drawEff(); }
+    });
+    drawEff();
+    g('r-cancel').onclick = dismissModal;
+    g('r-save').onclick = async () => {
+      const v = vals();
+      if (!valid(v)) { toast('Regel ist unvollständig', 'error'); return; }
+      const file = isNew ? g('r-file').value : r.file;
+      await mutate(file, isNew ? null : r.line, isNew ? null : r.raw, buildRule(v));
+      dismissModal();
+      pageRules($('#view'));
+    };
+  }
+
+  const GROUPS = ['Hyprland', 'Serpantinum', 'Terminal & Tools', 'Dotfiles-Repo'];
+
+  async function pageEditor(el) {
+    S.editor = { path: null, original: '', dirty: false };
+    el.innerHTML = head('Dotfiles-Editor', 'Konfigurationsdateien direkt bearbeiten') + `
+      <div class="ed-layout">
+        <div class="card ed-list"><input class="input" id="fSearch" placeholder="Dateien filtern"><div id="fList"></div></div>
+        <div class="card ed-pane" id="edPane"><div class="empty center">Wähle links eine Datei aus.</div></div>
+      </div>`;
+    S.files = await call('listFiles');
+    drawFiles();
+    $('#fSearch').oninput = drawFiles;
+    $('#fList').onclick = e => { const b = e.target.closest('[data-path]'); if (b) openFile(b.dataset.path); };
+  }
+
+  function drawFiles() {
+    const q = ($('#fSearch') ? $('#fSearch').value : '').toLowerCase();
+    $('#fList').innerHTML = GROUPS.map(gr => {
+      const items = S.files.filter(f => f.group === gr && (!q || f.path.toLowerCase().includes(q)));
+      if (!items.length) return '';
+      return `<div class="files-group">${gr} (${items.length})</div>` + items.map(f => `
+        <button class="file ${f.path === S.editor.path ? 'active' : ''} ${f.exists ? '' : 'missing'}" data-path="${esc(f.path)}" title="${esc(f.path)}">
+          <span>${esc(f.name)}${f.exists ? '' : ' (neu)'}</span><small>${esc(short(f.path.slice(0, f.path.lastIndexOf('/'))))}</small></button>`).join('');
+    }).join('') || '<div class="empty">Keine Dateien gefunden.</div>';
+  }
+
+  async function openFile(path) {
+    if (S.editor.dirty && !(await confirmBox('Ungespeicherte Änderungen', 'Die aktuelle Datei enthält nicht gespeicherte Änderungen. Verwerfen?', 'Verwerfen', true))) return;
+    const r = await call('readFile', path);
+    if (!r.ok) { toast(r.error, 'error'); return; }
+    S.editor = { path, original: r.content, dirty: false };
+    drawFiles();
+    $('#edPane').innerHTML = `
+      <div class="ed-head">
+        <div class="ed-title"><strong>${esc(base(path))}</strong><small>${esc(short(path))}</small></div>
+        <div class="ed-actions"><span class="dim" id="edState"></span><button class="btn small ghost" id="edRevert">Verwerfen</button><button class="btn small" id="edDiff">Diff-Vorschau</button><button class="btn small primary" id="edSave">Speichern</button></div>
+      </div>
+      <div class="ed-wrap"><pre class="gutter" id="gutter"></pre><textarea id="ta" spellcheck="false" wrap="off"></textarea></div>
+      <div class="ed-foot"><span id="edPos">Zeile 1, Spalte 1</span><span id="edLines"></span></div>`;
+    const ta = $('#ta'), gutter = $('#gutter');
+    ta.value = r.content;
+    let lineCount = 0;
+    const sync = () => {
+      const n = ta.value.split('\n').length;
+      if (n !== lineCount) { lineCount = n; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); $('#edLines').textContent = n + ' Zeilen'; }
+      S.editor.dirty = ta.value !== S.editor.original;
+      $('#edState').textContent = S.editor.dirty ? 'Ungespeichert' : (r.exists ? 'Gespeichert' : 'Neue Datei');
+      gutter.scrollTop = ta.scrollTop;
+    };
+    const pos = () => {
+      const before = ta.value.slice(0, ta.selectionStart);
+      $('#edPos').textContent = `Zeile ${before.split('\n').length}, Spalte ${before.length - before.lastIndexOf('\n')}`;
+    };
+    ta.addEventListener('input', () => { sync(); pos(); });
+    ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
+    ta.addEventListener('keyup', pos);
+    ta.addEventListener('click', pos);
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    });
+    $('#edRevert').onclick = () => { ta.value = S.editor.original; sync(); pos(); };
+    $('#edSave').onclick = saveEditor;
+    $('#edDiff').onclick = async () => {
+      if (await showDiff('Änderungen an ' + base(path), S.editor.original, ta.value, 'Speichern')) saveEditor();
+    };
+    sync();
+  }
+
+  async function saveEditor() {
+    const e = S.editor;
+    if (!e.path || !$('#ta')) return;
+    const val = $('#ta').value;
+    const r = await call('saveFile', e.path, val);
+    if (!r.ok) { toast(r.error, 'error'); return; }
+    e.original = val;
+    e.dirty = false;
+    $('#edState').textContent = 'Gespeichert';
+    toast(r.backup ? 'Gespeichert, Backup angelegt' : 'Datei angelegt');
+  }
+
+  async function pageBackups(el) {
+    el.innerHTML = head('Backups & Git', 'Sicherungen wiederherstellen und das Dotfiles-Repository synchronisieren', '<button class="btn" id="bkAll">Alles sichern</button>') + `
+      <div class="grid cols-2 top">
+        <div class="card"><h2>Backups</h2><input class="input" id="bkSearch" placeholder="Nach Datei filtern"><div class="list" id="bkList"></div></div>
+        <div class="card">
+          <h2>Git-Repository</h2>
+          <div class="row"><input class="input grow" id="gPath" placeholder="~/dotfiles"><button class="btn" id="gSet">Übernehmen</button></div>
+          <pre class="out" id="gStatus"></pre>
+          <h3>Änderungen</h3>
+          <div class="gitdiff" id="gDiff"></div>
+          <h3>Commit</h3>
+          <input class="input" id="gMsg" placeholder="Commit-Nachricht">
+          <div class="row" style="margin-top:12px"><button class="btn" id="gRefresh">Aktualisieren</button><button class="btn" id="gCommit">Commit</button><button class="btn primary" id="gPush">Commit &amp; Push</button></div>
+          <pre class="out" id="gOut"></pre>
+        </div>
+      </div>`;
+    let backups = [];
+    const drawBackups = () => {
+      const q = $('#bkSearch').value.toLowerCase();
+      const rows = backups.filter(b => !q || b.path.toLowerCase().includes(q)).slice(0, 200);
+      $('#bkList').innerHTML = rows.length ? rows.map((b, i) => `
+        <div class="item"><div class="meta"><strong>${esc(base(b.path))}</strong><span>${esc(fmtDate(b.time))}, ${fmtSize(b.size)}, ${esc(short(b.path.slice(0, b.path.lastIndexOf('/'))))}</span></div>
+        <button class="btn small" data-n="${esc(b.name)}">Wiederherstellen</button></div>`).join('') : '<div class="empty">Noch keine Backups vorhanden.</div>';
+    };
+    const loadBackups = async () => { backups = await call('listBackups'); drawBackups(); };
+    $('#bkSearch').oninput = drawBackups;
+    $('#bkAll').onclick = async () => { const r = await call('backupAll'); toast(`${r.count} Dateien gesichert`); loadBackups(); };
+    $('#bkList').onclick = async e => {
+      const btn = e.target.closest('[data-n]');
+      if (!btn) return;
+      const b = backups.find(x => x.name === btn.dataset.n);
+      const [cur, old] = await Promise.all([call('readFile', b.path), call('readBackup', b.name)]);
+      if (!old.ok) { toast(old.error, 'error'); return; }
+      if (!(await showDiff(`${short(b.path)} wiederherstellen`, cur.content || '', old.content, 'Wiederherstellen'))) return;
+      const r = await call('restoreBackup', b.name);
+      if (r.ok) toast('Datei wiederhergestellt, vorheriger Stand gesichert'); else toast(r.error, 'error');
+      loadBackups();
+    };
+
+    const gitRefresh = async () => {
+      const st = await call('gitStatus');
+      $('#gPath').value = short(st.path);
+      if (!st.exists) { $('#gStatus').textContent = 'Der Ordner existiert nicht. Gib den Pfad deines Dotfiles-Repositorys an.'; $('#gDiff').innerHTML = ''; return; }
+      $('#gStatus').textContent = st.status.ok ? st.status.out.trim() : (fmtRun(st.status) || 'git status ist fehlgeschlagen.');
+      const d = await call('gitDiff');
+      $('#gDiff').innerHTML = d.ok && d.out.trim() ? colorGit(d.out) : '<div class="empty">Keine Änderungen gegenüber HEAD.</div>';
+    };
+    $('#gRefresh').onclick = gitRefresh;
+    $('#gSet').onclick = async () => {
+      const r = await call('setRepoPath', $('#gPath').value);
+      if (!r.ok) { toast(r.error, 'error'); return; }
+      toast('Repository gesetzt');
+      gitRefresh();
+    };
+    const commit = async push => {
+      const msg = $('#gMsg').value;
+      if (!msg.trim()) { toast('Bitte eine Commit-Nachricht eingeben', 'error'); return; }
+      $('#gOut').textContent = push ? 'Commit und Push laufen …' : 'Commit läuft …';
+      $('#gCommit').disabled = $('#gPush').disabled = true;
+      const r = await call('gitCommit', msg, push);
+      $('#gCommit').disabled = $('#gPush').disabled = false;
+      $('#gOut').textContent = r.steps ? r.steps.map(s => `$ ${s.label}\n${fmtRun(s)}`).join('\n\n') : (r.error || '');
+      if (r.ok) { toast(push ? 'Committed und gepusht' : 'Committed'); $('#gMsg').value = ''; } else toast('Git-Vorgang fehlgeschlagen', 'error');
+      gitRefresh();
+    };
+    $('#gCommit').onclick = () => commit(false);
+    $('#gPush').onclick = () => commit(true);
+    loadBackups();
+    gitRefresh();
+  }
+
+  const pages = { overview: pageOverview, binds: pageBinds, rules: pageRules, editor: pageEditor, backups: pageBackups };
+
+  async function go(name) {
+    if (S.page === 'editor' && S.editor.dirty && name !== 'editor' &&
+      !(await confirmBox('Ungespeicherte Änderungen', 'Die Änderungen im Editor gehen verloren, wenn du die Ansicht wechselst.', 'Verwerfen', true))) return;
+    S.page = name;
+    S.editor.dirty = false;
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    $('#main').classList.toggle('fill', name === 'editor');
+    const el = $('#view');
+    el.innerHTML = '';
+    await pages[name](el);
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (S.page === 'editor') saveEditor();
+    } else if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+  });
+
+  $('#nav').onclick = e => { const b = e.target.closest('[data-page]'); if (b) go(b.dataset.page); };
+  $('#themeSwitch').onclick = e => {
+    const b = e.target.closest('[data-theme]');
+    if (!b) return;
+    applyTheme(b.dataset.theme);
+    bridge.setTheme(b.dataset.theme);
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme === 'system') applyTheme('system'); });
+
+  new QWebChannel(qt.webChannelTransport, async channel => {
+    bridge = channel.objects.bridge;
+    const s = await call('getSettings');
+    S.home = s.home;
+    applyTheme(s.theme || 'dark');
+    go('overview');
+  });
+</script>
+</body>
+</html>
